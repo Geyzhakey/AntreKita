@@ -52,14 +52,15 @@
       container-type: inline-size;
     }
 
-    /* Camera Viewfinder HUD */
+    /* Minimal Frame Brackets (Top-Right TC & Bottom-Right Resolution Removed) */
     .hud-corner {
       position: absolute;
-      width: 1.6cqw; height: 1.6cqw;
+      width: 1.5cqw; height: 1.5cqw;
       border-color: var(--teal-ink);
       border-style: solid;
       z-index: 30;
       pointer-events: none;
+      opacity: 0.75;
     }
     .hud-tl { top: 2.2cqw; left: 2.2cqw; border-width: 2px 0 0 2px; }
     .hud-tr { top: 2.2cqw; right: 2.2cqw; border-width: 2px 2px 0 0; }
@@ -69,17 +70,11 @@
     .hud-top {
       position: absolute;
       top: 2.2cqw; left: 4.5cqw; right: 4.5cqw;
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex; justify-content: flex-start; align-items: center;
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.82cqw; letter-spacing: 0.12em;
       color: var(--muted); font-weight: 600;
       z-index: 30; pointer-events: none;
-    }
-    .rec-badge { display: inline-flex; align-items: center; gap: 0.5cqw; }
-    .rec-dot {
-      width: 0.55cqw; height: 0.55cqw; border-radius: 50%;
-      background: var(--red);
-      animation: recPulse 1.4s ease-in-out infinite;
     }
 
     .hud-bottom {
@@ -101,50 +96,169 @@
     .ruler-fill {
       position: absolute; left: 0; top: 0; bottom: 0;
       background: var(--teal-brand);
-      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Slides */
+    /* =====================================================================
+       DISTINCT SLIDE TRANSITIONS (6 Variations)
+       ===================================================================== */
     .slide {
       position: absolute; inset: 0;
-      padding: 6cqw 6.5cqw 7cqw;
+      padding: 5.8cqw 6.5cqw 6.8cqw;
       display: flex; flex-direction: column; justify-content: center;
       opacity: 0;
       pointer-events: none;
-      transform: translateY(1.4cqw) scale(0.99);
-      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform, opacity, clip-path;
     }
     .slide.active {
       opacity: 1;
       pointer-events: auto;
-      transform: translateY(0) scale(1);
+      z-index: 10;
     }
 
-    /* Staggered Entrance Animations */
+    /* 1. Zoom-out entrance */
+    .slide[data-transition="zoom-out"] {
+      transform: scale(1.12);
+      transition: opacity 0.6s ease, transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .slide[data-transition="zoom-out"].active { transform: scale(1); }
+
+    /* 2. Slide from right */
+    .slide[data-transition="slide-left"] {
+      transform: translateX(6cqw);
+      transition: opacity 0.45s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .slide[data-transition="slide-left"].active { transform: translateX(0); }
+
+    /* 3. Iris circle reveal */
+    .slide[data-transition="iris-reveal"] {
+      clip-path: circle(0% at 50% 50%);
+      transition: opacity 0.35s ease, clip-path 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .slide[data-transition="iris-reveal"].active {
+      clip-path: circle(120% at 50% 50%);
+    }
+
+    /* 4. Horizontal wipe */
+    .slide[data-transition="wipe-right"] {
+      clip-path: inset(0 100% 0 0);
+      transition: opacity 0.3s ease, clip-path 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .slide[data-transition="wipe-right"].active {
+      clip-path: inset(0 0 0 0);
+    }
+
+    /* 5. Slide up */
+    .slide[data-transition="slide-up"] {
+      transform: translateY(4.5cqw);
+      transition: opacity 0.45s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .slide[data-transition="slide-up"].active { transform: translateY(0); }
+
+    /* 6. Scale up from center */
+    .slide[data-transition="scale-up"] {
+      transform: scale(0.91);
+      transition: opacity 0.45s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .slide[data-transition="scale-up"].active { transform: scale(1); }
+
+    /* =====================================================================
+       IN-SLIDE KINETIC ELEMENT ANIMATIONS
+       ===================================================================== */
+    .anim, .anim-zoom-out, .anim-pop, .anim-slap, .anim-word, .anim-chat {
+      opacity: 0;
+    }
+
     .slide.active .anim {
       animation: riseIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: var(--d, 0.1s);
+    }
+    /* Automatic Zoom-Out focus on key hero elements */
+    .slide.active .anim-zoom-out {
+      animation: heroZoomOut 1.05s cubic-bezier(0.16, 1, 0.3, 1) both;
       animation-delay: var(--d, 0.08s);
     }
+    /* Polaroid spring drop + gentle float */
     .slide.active .anim-pop {
-      animation: popIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-      animation-delay: var(--d, 0.12s);
+      animation:
+        popSpring 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) var(--d, 0.15s) both,
+        gentleFloat 5.5s ease-in-out calc(var(--d, 0.15s) + 0.8s) infinite;
+    }
+    /* Sticky note slap-in */
+    .slide.active .anim-slap {
+      animation: noteSlap 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: var(--d, 0.18s);
+    }
+    /* Word / phrase reveal */
+    .slide.active .anim-word {
+      display: inline-block;
+      animation: wordReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: var(--d, 0.1s);
+    }
+    /* Chat bubble sequence */
+    .slide.active .anim-chat {
+      animation: chatPop 0.48s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+      animation-delay: var(--d, 0.25s);
+    }
+
+    /* Animated Marker Highlight Sweep on Keywords */
+    .kw-highlight {
+      position: relative;
+      display: inline-block;
+      z-index: 1;
+      padding: 0 0.35cqw;
+    }
+    .kw-highlight::before {
+      content: '';
+      position: absolute;
+      left: 0; bottom: 0.12em; height: 0.42em; width: 0%;
+      background: var(--mint);
+      z-index: -1;
+      border-radius: 0.2cqw;
+    }
+    .slide.active .kw-highlight::before {
+      animation: highlightSweep 0.65s cubic-bezier(0.22, 1, 0.36, 1) var(--hd, 0.45s) forwards;
     }
 
     @keyframes riseIn {
-      from { opacity: 0; transform: translateY(1.6cqw); }
+      from { opacity: 0; transform: translateY(1.8cqw); }
       to { opacity: 1; transform: translateY(0); }
     }
-    @keyframes popIn {
-      from { opacity: 0; transform: scale(0.92) rotate(var(--rot, 0deg)); }
+    @keyframes heroZoomOut {
+      from { opacity: 0; transform: scale(1.24) rotate(var(--rot, 0deg)); filter: blur(3px); }
+      to { opacity: 1; transform: scale(1) rotate(var(--rot, 0deg)); filter: blur(0); }
+    }
+    @keyframes popSpring {
+      from { opacity: 0; transform: scale(0.8) translateY(2.2cqw) rotate(calc(var(--rot, 0deg) - 4deg)); }
+      to { opacity: 1; transform: scale(1) translateY(0) rotate(var(--rot, 0deg)); }
+    }
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0) rotate(var(--rot, 0deg)); }
+      50% { transform: translateY(-0.35cqw) rotate(var(--rot, 0deg)); }
+    }
+    @keyframes noteSlap {
+      from { opacity: 0; transform: scale(1.16) rotate(calc(var(--rot, 0deg) + 4deg)); }
       to { opacity: 1; transform: scale(1) rotate(var(--rot, 0deg)); }
     }
-    @keyframes recPulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.85); }
+    @keyframes wordReveal {
+      from { opacity: 0; transform: translateY(1.1cqw); filter: blur(2px); }
+      to { opacity: 1; transform: translateY(0); filter: blur(0); }
+    }
+    @keyframes chatPop {
+      from { opacity: 0; transform: scale(0.88) translateY(1cqw); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes highlightSweep {
+      from { width: 0%; }
+      to { width: 100%; }
     }
     @keyframes pulseSoft {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(15, 110, 86, 0.35); }
-      50% { box-shadow: 0 0 0 0.7cqw rgba(15, 110, 86, 0); }
+      0%, 100% { box-shadow: 0 0 0 0 rgba(15, 110, 86, 0.38); }
+      50% { box-shadow: 0 0 0 0.75cqw rgba(15, 110, 86, 0); }
+    }
+    @keyframes badgeBounce {
+      0%, 100% { transform: scale(1); }
+      40% { transform: scale(1.18); }
     }
 
     /* Typography */
@@ -153,7 +267,7 @@
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.85cqw; font-weight: 700; letter-spacing: 0.16em;
       color: var(--teal-brand); text-transform: uppercase;
-      margin-bottom: 1.4cqw;
+      margin-bottom: 1.3cqw;
     }
     .eyebrow::before {
       content: ''; width: 0.65cqw; height: 0.65cqw; border-radius: 50%;
@@ -161,7 +275,7 @@
     }
 
     h1, h2 {
-      font-size: 4.1cqw; line-height: 1.08; font-weight: 800;
+      font-size: 4cqw; line-height: 1.08; font-weight: 800;
       letter-spacing: -0.025em; color: var(--teal-ink);
     }
     .serif-accent {
@@ -178,9 +292,9 @@
 
     .caption-bar {
       position: absolute;
-      bottom: 4.4cqw; left: 8cqw; right: 8cqw;
+      bottom: 4.3cqw; left: 8cqw; right: 8cqw;
       text-align: center;
-      font-size: 1.35cqw; font-weight: 700;
+      font-size: 1.32cqw; font-weight: 700;
       color: var(--teal-ink);
       pointer-events: none;
     }
@@ -190,13 +304,13 @@
       background: #FFFFFF;
       border: 1px solid var(--mint-border);
       border-radius: 0.35cqw;
-      padding: 1cqw 1cqw 1.4cqw;
+      padding: 1cqw 1cqw 1.35cqw;
       box-shadow: 0 1cqw 2.4cqw rgba(14, 36, 30, 0.11);
       position: relative;
       transform: rotate(var(--rot, 0deg));
     }
     .polaroid-photo {
-      width: 100%; aspect-ratio: 4 / 4.2;
+      width: 100%; aspect-ratio: 4 / 4.15;
       background: var(--mint-subtle);
       border: 1px solid var(--mint-border);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -209,7 +323,7 @@
     .polaroid-name {
       font-family: 'Instrument Serif', Georgia, serif;
       font-style: italic; font-size: 1.95cqw; color: var(--teal-ink);
-      margin-top: 0.9cqw; line-height: 1.1;
+      margin-top: 0.85cqw; line-height: 1.1;
     }
     .polaroid-role {
       font-family: 'JetBrains Mono', monospace;
@@ -235,20 +349,20 @@
     .note-card {
       background: var(--mint-card);
       border: 1px solid var(--mint-border);
-      padding: 2cqw 1.8cqw;
+      padding: 1.9cqw 1.75cqw;
       box-shadow: 0 0.8cqw 2cqw rgba(14, 36, 30, 0.08);
       position: relative;
-      display: flex; flex-direction: column; gap: 0.75cqw;
+      display: flex; flex-direction: column; gap: 0.7cqw;
     }
     .note-icon {
-      width: 3.2cqw; height: 3.2cqw; border-radius: 0.75cqw;
+      width: 3.1cqw; height: 3.1cqw; border-radius: 0.75cqw;
       background: var(--mint-subtle); border: 1.5px solid var(--teal-brand);
       display: flex; align-items: center; justify-content: center;
-      font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 1.25cqw;
+      font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 1.2cqw;
       color: var(--teal-brand);
     }
-    .note-card h3 { font-size: 1.55cqw; font-weight: 800; color: var(--teal-ink); }
-    .note-card p { font-size: 1.05cqw; line-height: 1.5; color: var(--muted); }
+    .note-card h3 { font-size: 1.5cqw; font-weight: 800; color: var(--teal-ink); }
+    .note-card p { font-size: 1.02cqw; line-height: 1.5; color: var(--muted); }
 
     /* Pills */
     .pill {
@@ -263,20 +377,29 @@
 
     /* Grid Layouts */
     .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 4cqw; align-items: center; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.2cqw; margin-top: 2.2cqw; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.2cqw; margin-top: 2cqw; }
 
     /* WhatsApp Chat Mockup */
     .wa-card {
       background: #E7F3EE;
       border: 1px solid var(--mint-border);
       border-radius: 1cqw;
-      overflow: hidden;
+      overflow: visible;
       box-shadow: 0 1cqw 2.4cqw rgba(14, 36, 30, 0.12);
       position: relative;
     }
+    .wa-badge-99 {
+      position: absolute; top: -0.9cqw; right: -0.9cqw;
+      width: 2.7cqw; height: 2.7cqw; border-radius: 50%;
+      background: var(--teal-brand); color: #fff; border: 2px solid #fff;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.85cqw; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(15, 110, 86, 0.35);
+      animation: badgeBounce 2s ease-in-out infinite;
+    }
     .wa-header {
       background: var(--teal-brand); color: #fff;
-      padding: 1cqw 1.4cqw;
+      padding: 1cqw 1.4cqw; border-radius: 1cqw 1cqw 0 0;
       display: flex; align-items: center; gap: 0.9cqw;
     }
     .wa-avatar {
@@ -284,14 +407,14 @@
       background: var(--mint); color: var(--teal-ink);
       display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1cqw;
     }
-    .wa-body { padding: 1.2cqw; display: flex; flex-direction: column; gap: 0.85cqw; }
+    .wa-body { padding: 1.15cqw; display: flex; flex-direction: column; gap: 0.8cqw; }
     .wa-msg {
       background: #fff; border: 1px solid var(--mint-border);
-      border-radius: 0.7cqw; padding: 0.75cqw 1cqw; max-width: 86%;
-      font-size: 0.95cqw; line-height: 1.38;
+      border-radius: 0.7cqw; padding: 0.75cqw 1cqw; max-width: 88%;
+      font-size: 0.94cqw; line-height: 1.38;
     }
     .wa-msg.out { align-self: flex-end; background: #D1FAE5; }
-    .wa-msg strong { display: block; font-size: 0.78cqw; color: var(--teal-brand); margin-bottom: 0.2cqw; }
+    .wa-msg strong { display: block; font-size: 0.76cqw; color: var(--teal-brand); margin-bottom: 0.2cqw; }
 
     /* 2D Spatial Map Mockup */
     .map-box {
@@ -303,7 +426,7 @@
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1cqw; margin-top: 1.2cqw;
     }
     .desk-node {
-      border-radius: 0.75cqw; padding: 1.1cqw;
+      border-radius: 0.75cqw; padding: 1.05cqw;
       border: 1.5px solid var(--teal-brand); background: var(--mint-subtle);
       transition: all 0.4s ease;
     }
@@ -311,11 +434,19 @@
       border-color: var(--red); background: var(--red-soft);
     }
     .desk-node.pulse { animation: pulseSoft 2s infinite; }
-    .desk-id { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 1.05cqw; }
-    .desk-type { font-size: 0.92cqw; color: var(--teal-ink); margin: 0.25cqw 0 0.5cqw; }
-    .desk-status { font-family: 'JetBrains Mono', monospace; font-size: 0.76cqw; font-weight: 700; }
+    .desk-id { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 1.02cqw; }
+    .desk-type { font-size: 0.9cqw; color: var(--teal-ink); margin: 0.25cqw 0 0.5cqw; }
+    .desk-status { font-family: 'JetBrains Mono', monospace; font-size: 0.75cqw; font-weight: 700; }
 
-    /* Floating Controls (Press H to hide for clean screen recording) */
+    /* Objects & Locations Tag Cloud */
+    .obj-tag {
+      display: inline-block;
+      background: var(--mint-subtle); border: 1px solid var(--mint-border);
+      color: var(--teal-ink); font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78cqw; font-weight: 700; padding: 0.35cqw 0.7cqw; border-radius: 0.4cqw;
+    }
+
+    /* Floating Controls */
     .controls {
       position: fixed; bottom: 16px; right: 16px;
       display: flex; align-items: center; gap: 8px;
@@ -338,43 +469,46 @@
 <body>
 
 <div class="stage-wrapper" id="stage">
-  <!-- Camera HUD -->
+  <!-- Minimalist Corner Brackets -->
   <div class="hud-corner hud-tl"></div>
   <div class="hud-corner hud-tr"></div>
   <div class="hud-corner hud-bl"></div>
   <div class="hud-corner hud-br"></div>
 
+  <!-- Top-Left Only (Top-Right TC Removed) -->
   <div class="hud-top">
     <span>ANTREKITA / GDGOC ITB 2026 &bull; SEMIFINAL</span>
-    <span class="rec-badge"><span class="rec-dot"></span><span id="tc">TC 00:00:01:00</span></span>
   </div>
 
+  <!-- Bottom-Left + Progress Bar Only (Bottom-Right Resolution Removed) -->
   <div class="hud-bottom">
     <span id="secLabel">00 &mdash; INTRO</span>
     <div class="ruler"><div class="ruler-fill" id="progressBar" style="width: 8%;"></div></div>
-    <span>1920 &times; 1080 &bull; 30 FPS</span>
   </div>
 
-  <!-- SLIDE 00: INTRO -->
-  <section class="slide active" data-sec="00 — INTRO" data-tc="TC 00:00:01:00" style="align-items:center; text-align:center;">
-    <img src="assets/antrekita-logo-teal.png" alt="AntreKita Logo" class="anim-pop" style="width:34cqw; height:auto;" />
-    <p class="anim" style="--d:0.22s; font-family:'JetBrains Mono',monospace; font-size:0.95cqw; letter-spacing:0.18em; color:var(--muted); margin-top:2cqw; font-weight:700;">
-      GDGOC ITB 2026 &bull; SEMIFINAL VIDEO &bull; ANTEK_ANTEK_ITB
+  <!-- SLIDE 00: INTRO (Zoom-Out Logo Reveal) -->
+  <section class="slide active" data-transition="zoom-out" data-sec="00 — INTRO" style="align-items:center; text-align:center;">
+    <img src="assets/antrekita-logo-teal.png" alt="AntreKita Logo" class="anim-zoom-out" style="--d:0.05s; width:35cqw; height:auto;" />
+    <p class="anim" style="--d:0.45s; font-family:'JetBrains Mono',monospace; font-size:0.95cqw; letter-spacing:0.18em; color:var(--muted); margin-top:2cqw; font-weight:700;">
+      GDGOC ITB 2026 &bull; SEMIFINAL PRESENTATION &bull; ANTEK_ANTEK_ITB
     </p>
   </section>
 
-  <!-- SLIDE 01: MEET THE TEAM -->
-  <section class="slide" data-sec="01 — TEAM" data-tc="TC 00:00:04:00">
+  <!-- SLIDE 01: MEET THE TEAM (Slide Left + Zoom-Out Polaroid + Keyword Highlight) -->
+  <section class="slide" data-transition="slide-left" data-sec="01 — TEAM">
     <div class="grid-2">
       <div>
-        <div class="eyebrow anim">01 &mdash; MEET THE TEAM</div>
-        <h1 class="anim" style="--d:0.12s;">We are<br><span class="serif-accent">Antek_Antek_ITB.</span></h1>
-        <p class="anim" style="--d:0.22s; font-family:'JetBrains Mono',monospace; font-size:0.95cqw; color:var(--muted); margin-top:2.2cqw; line-height:1.7;">
-          POLITEKNIK NEGERI JAKARTA<br>
-          CASE 2 &bull; STRONGER COMMUNITIES &amp; EVERYDAY SERVICES
+        <div class="eyebrow anim" style="--d:0.08s;">01 &mdash; MEET THE TEAM</div>
+        <h1>
+          <span class="anim-word" style="--d:0.15s;">We are</span><br>
+          <span class="anim-word serif-accent kw-highlight" style="--d:0.32s; --hd:0.65s;">Antek_Antek_ITB.</span>
+        </h1>
+        <p class="anim" style="--d:0.48s; font-family:'JetBrains Mono',monospace; font-size:0.95cqw; color:var(--muted); margin-top:2.2cqw; line-height:1.7;">
+          CASE 2 &bull; STRONGER COMMUNITIES &amp; EVERYDAY SERVICES<br>
+          BUILDING EQUITABLE ACCESS FOR PUBLIC SPACES
         </p>
       </div>
-      <div class="polaroid anim-pop" style="--rot:2deg; --d:0.18s; width:28cqw; justify-self:center;">
+      <div class="polaroid anim-zoom-out" style="--rot:2deg; --d:0.22s; width:28cqw; justify-self:center;">
         <div class="tape"></div>
         <div class="polaroid-photo">
           <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
@@ -384,14 +518,14 @@
         <div class="polaroid-role">GDGOC ITB CHALLENGE &bull; 2026</div>
       </div>
     </div>
-    <div class="caption-bar anim" style="--d:0.28s;">We are <span class="serif-accent">Antek_Antek_ITB</span>, building equitable public spaces.</div>
+    <div class="caption-bar anim" style="--d:0.55s;">We are <span class="serif-accent">Antek_Antek_ITB</span>, reimagining everyday community services.</div>
   </section>
 
-  <!-- SLIDE 02: TEAM MEMBERS -->
-  <section class="slide" data-sec="01 — TEAM" data-tc="TC 00:00:08:15">
-    <div class="eyebrow anim">01 &mdash; MEET THE TEAM</div>
+  <!-- SLIDE 02: TEAM MEMBERS (Iris Reveal + Staggered Polaroid Drop) -->
+  <section class="slide" data-transition="iris-reveal" data-sec="01 — TEAM">
+    <div class="eyebrow anim" style="--d:0.1s;">01 &mdash; MEET THE TEAM</div>
     <div class="grid-3" style="margin-top:0.5cqw;">
-      <div class="polaroid anim-pop" style="--rot:-2deg; --d:0.1s;">
+      <div class="polaroid anim-pop" style="--rot:-2deg; --d:0.18s;">
         <span class="pin-badge leader">TEAM LEADER</span>
         <div class="polaroid-photo">
           <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a6 6 0 0 1 12 0v2"/></svg>
@@ -400,7 +534,7 @@
         <div class="polaroid-name">Dandy</div>
         <div class="polaroid-role">FULL-STACK &amp; ARCHITECTURE</div>
       </div>
-      <div class="polaroid anim-pop" style="--rot:1deg; --d:0.2s;">
+      <div class="polaroid anim-pop" style="--rot:1deg; --d:0.34s;">
         <span class="pin-badge">MEMBER</span>
         <div class="polaroid-photo">
           <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a6 6 0 0 1 12 0v2"/></svg>
@@ -409,7 +543,7 @@
         <div class="polaroid-name">Aleph</div>
         <div class="polaroid-role">SYSTEMS &amp; FIELD RESEARCH</div>
       </div>
-      <div class="polaroid anim-pop" style="--rot:2.2deg; --d:0.3s;">
+      <div class="polaroid anim-pop" style="--rot:2.2deg; --d:0.50s;">
         <span class="pin-badge">MEMBER</span>
         <div class="polaroid-photo">
           <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a6 6 0 0 1 12 0v2"/></svg>
@@ -419,271 +553,309 @@
         <div class="polaroid-role">UI/UX &amp; PRODUCT STRATEGY</div>
       </div>
     </div>
-    <div class="caption-bar anim" style="--d:0.35s;">Dandy, Aleph, and Key.</div>
+    <div class="caption-bar anim" style="--d:0.65s;">Dandy, Aleph, and Key.</div>
   </section>
 
-  <!-- SLIDE 03: CHALLENGE CASE -->
-  <section class="slide" data-sec="01 — CASE" data-tc="TC 00:00:13:00">
+  <!-- SLIDE 03: CHALLENGE CASE (Wipe Right + Zoom-Out Logo) -->
+  <section class="slide" data-transition="wipe-right" data-sec="01 — CASE">
     <div style="display:grid; grid-template-columns:0.9fr 1.1fr; gap:4cqw; align-items:center;">
       <div style="display:flex; gap:1cqw; transform:translateY(2cqw);">
-        <div class="polaroid anim-pop" style="--rot:-3deg; --d:0.1s; flex:1; padding:0.55cqw;">
+        <div class="polaroid anim-pop" style="--rot:-3deg; --d:0.15s; flex:1; padding:0.55cqw;">
           <div class="polaroid-photo"></div>
           <div class="polaroid-name" style="font-size:1.1cqw;">Dandy</div>
         </div>
-        <div class="polaroid anim-pop" style="--rot:1deg; --d:0.18s; flex:1; padding:0.55cqw;">
+        <div class="polaroid anim-pop" style="--rot:1deg; --d:0.25s; flex:1; padding:0.55cqw;">
           <div class="polaroid-photo"></div>
           <div class="polaroid-name" style="font-size:1.1cqw;">Aleph</div>
         </div>
-        <div class="polaroid anim-pop" style="--rot:3deg; --d:0.26s; flex:1; padding:0.55cqw;">
+        <div class="polaroid anim-pop" style="--rot:3deg; --d:0.35s; flex:1; padding:0.55cqw;">
           <div class="polaroid-photo"></div>
           <div class="polaroid-name" style="font-size:1.1cqw;">Key</div>
         </div>
       </div>
       <div>
-        <img src="assets/antrekita-logo-teal.png" alt="AntreKita" class="anim" style="width:24cqw; margin-bottom:1.2cqw;" />
-        <h2 class="anim" style="--d:0.15s; font-size:3.1cqw;">Stronger Communities<br><span class="serif-accent">and Everyday Services</span></h2>
-        <div class="anim" style="--d:0.25s; display:flex; gap:0.8cqw; margin-top:1.5cqw;">
+        <img src="assets/antrekita-logo-teal.png" alt="AntreKita" class="anim-zoom-out" style="--d:0.12s; width:24cqw; margin-bottom:1.2cqw;" />
+        <h2 style="font-size:3.1cqw;">
+          <span class="anim-word" style="--d:0.25s;">Stronger Communities</span><br>
+          <span class="anim-word serif-accent kw-highlight" style="--d:0.42s; --hd:0.75s;">and Everyday Services</span>
+        </h2>
+        <div class="anim" style="--d:0.55s; display:flex; gap:0.8cqw; margin-top:1.5cqw;">
           <span class="pill pill-teal">CASE 2</span>
           <span class="pill pill-ink">CHALLENGE CASE</span>
         </div>
       </div>
     </div>
-    <div class="caption-bar anim" style="--d:0.32s;">for Case 2, Stronger Communities and Everyday Services.</div>
+    <div class="caption-bar anim" style="--d:0.65s;">for Case 2, Stronger Communities and Everyday Services.</div>
   </section>
 
-  <!-- SLIDE 04: THE PROBLEM (KIOSK -> LOCKER -> ZONK) -->
-  <section class="slide" data-sec="02 — PROBLEM" data-tc="TC 00:00:18:10">
-    <div class="eyebrow anim">02 &mdash; THE PROBLEM</div>
-    <h2 class="anim" style="--d:0.08s; margin-bottom:2cqw;">Blind arrival. <span class="serif-accent">Wasted trips.</span></h2>
+  <!-- SLIDE 04: THE PROBLEM (Slide Up + Sequential Chat + Slap-In Notes) -->
+  <section class="slide" data-transition="slide-up" data-sec="02 — PROBLEM">
+    <div class="eyebrow anim" style="--d:0.08s;">02 &mdash; THE PROBLEM</div>
+    <h2 style="margin-bottom:2cqw;">
+      <span class="anim-word" style="--d:0.12s;">Blind arrival.</span>
+      <span class="anim-word serif-accent kw-highlight" style="--d:0.32s; --hd:0.65s;">Wasted trips.</span>
+    </h2>
     <div style="display:grid; grid-template-columns:0.95fr 1.05fr; gap:2.5cqw; align-items:start;">
-      <div class="wa-card anim-pop" style="--d:0.15s;">
+      <div class="wa-card anim-zoom-out" style="--d:0.2s;">
+        <div class="wa-badge-99">99+</div>
         <div class="wa-header">
           <div class="wa-avatar">CH</div>
           <div>
-            <div style="font-weight:700; font-size:1.05cqw;">Community Study Hub</div>
-            <div style="font-size:0.75cqw; opacity:0.85;">128 visitors &bull; field observation</div>
+            <div style="font-weight:700; font-size:1.05cqw;">Public Community Spaces</div>
+            <div style="font-size:0.75cqw; opacity:0.85;">Libraries &bull; Creative Hubs &bull; Civic Centers</div>
           </div>
         </div>
         <div class="wa-body">
-          <div class="wa-msg anim" style="--d:0.25s;"><strong>Visitor A</strong>Queued at lobby kiosk &amp; surrendered my ID for a locker key.</div>
-          <div class="wa-msg out anim" style="--d:0.38s;"><strong>Visitor B</strong>Any desks left on Floor 1 or Floor 2?</div>
-          <div class="wa-msg anim" style="--d:0.50s;"><strong>Visitor A</strong>ZERO seats! Have to return the key &amp; go home empty-handed.</div>
+          <div class="wa-msg anim-chat" style="--d:0.35s;"><strong>Citizen A</strong>Just queued at the lobby kiosk &amp; locked my bag at reception.</div>
+          <div class="wa-msg out anim-chat" style="--d:0.60s;"><strong>Citizen B</strong>Any reading desks or meeting pods left inside?</div>
+          <div class="wa-msg anim-chat" style="--d:0.85s;"><strong>Citizen A</strong>ZERO capacity! Have to return the locker key &amp; leave empty-handed.</div>
         </div>
       </div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5cqw;">
-        <div class="note-card anim-pop" style="--rot:-1.2deg; --d:0.22s;">
+        <div class="note-card anim-slap" style="--rot:-1.2deg; --d:0.42s;">
           <div class="tape"></div>
-          <h3>Kiosk &rarr; Locker &rarr; ZONK</h3>
-          <p>Citizens surrender IDs for lockers before knowing if any desk exists inside.</p>
+          <h3>Check-In &rarr; ZONK</h3>
+          <p>Visitors register at kiosks or exchange IDs before knowing if any spot is free.</p>
         </div>
-        <div class="note-card anim-pop" style="--rot:1.5deg; --d:0.32s;">
+        <div class="note-card anim-slap" style="--rot:1.5deg; --d:0.62s;">
           <div class="tape"></div>
           <h3>25 Mins Wasted</h3>
-          <p>Forced to reverse the entire locker return process &amp; leave empty-handed.</p>
+          <p>Forced to reverse the entire arrival process and commute back empty-handed.</p>
         </div>
-        <div class="note-card anim-pop" style="grid-column:span 2; --rot:-0.5deg; --d:0.42s;">
+        <div class="note-card anim-slap" style="grid-column:span 2; --rot:-0.5deg; --d:0.82s;">
           <div class="tape"></div>
-          <h3>Observed at PUT PNJ &amp; Public Libraries</h3>
-          <p>Validated through direct field observation of physical lobby check-in &amp; locker bottlenecks.</p>
+          <h3>Universal Everyday Friction</h3>
+          <p>Happens daily across municipal libraries, public co-working hubs, and civic service halls.</p>
         </div>
       </div>
     </div>
-    <div class="caption-bar anim" style="--d:0.55s;">Citizens commute, check in, and lock bags&mdash;only to find zero seats.</div>
+    <div class="caption-bar anim" style="--d:0.95s;">Citizens commute, check in, and wait&mdash;only to discover zero available capacity.</div>
   </section>
 
-  <!-- SLIDE 05: THREE CORE PAINS -->
-  <section class="slide" data-sec="02 — PROBLEM" data-tc="TC 00:00:25:00">
-    <div class="eyebrow anim">02 &mdash; THE PROBLEM</div>
-    <h2 class="anim" style="--d:0.08s;">Blind. <span class="serif-accent">Monopolized.</span> Wasted.</h2>
+  <!-- SLIDE 05: THREE CORE PAINS (Scale Up + Staggered Slap) -->
+  <section class="slide" data-transition="scale-up" data-sec="02 — PROBLEM">
+    <div class="eyebrow anim" style="--d:0.08s;">02 &mdash; THE PROBLEM</div>
+    <h2>
+      <span class="anim-word" style="--d:0.14s;">Blind.</span>
+      <span class="anim-word serif-accent kw-highlight" style="--d:0.30s; --hd:0.65s;">Monopolized.</span>
+      <span class="anim-word" style="--d:0.46s;">Wasted.</span>
+    </h2>
     <div class="grid-3">
-      <div class="note-card anim-pop" style="--rot:-1deg; --d:0.15s;">
+      <div class="note-card anim-slap" style="--rot:-1deg; --d:0.25s;">
         <div class="tape"></div>
         <div class="note-icon">?</div>
         <h3>Blind Availability</h3>
-        <p>Zero real-time visibility of remaining desks or rooms before leaving home.</p>
+        <p>Zero real-time visibility of remaining desks, pods, or counters before leaving home.</p>
       </div>
-      <div class="note-card anim-pop" style="--rot:0.8deg; --d:0.25s;">
+      <div class="note-card anim-slap" style="--rot:0.8deg; --d:0.45s;">
         <div class="tape"></div>
         <div class="note-icon" style="border-color:var(--amber); color:var(--amber);">!</div>
         <h3>Wasted Commutes</h3>
-        <p>20&ndash;30 minutes lost queuing at kiosks &amp; lockers only to turn around empty-handed.</p>
+        <p>20&ndash;30 minutes lost queuing physically only to turn around empty-handed.</p>
       </div>
-      <div class="note-card anim-pop" style="--rot:-0.8deg; --d:0.35s;">
+      <div class="note-card anim-slap" style="--rot:-0.8deg; --d:0.65s;">
         <div class="tape"></div>
         <div class="note-icon" style="border-color:var(--red); color:var(--red);">&times;</div>
         <h3>Seat Monopolization</h3>
-        <p>Public seats are hoarded all day without fair time limits or turnover tracking.</p>
+        <p>Shared civic spaces are hoarded all day without fair time limits or rotation.</p>
       </div>
     </div>
-    <div class="caption-bar anim" style="--d:0.42s;">causing blind arrivals, wasted commutes, and monopolized <span class="serif-accent">public spaces.</span></div>
+    <div class="caption-bar anim" style="--d:0.78s;">causing blind arrivals, wasted commutes, and monopolized <span class="serif-accent">public spaces.</span></div>
   </section>
 
-  <!-- SLIDE 06: THREE ROLES -->
-  <section class="slide" data-sec="02 — STAKEHOLDERS" data-tc="TC 00:00:31:00">
-    <div class="eyebrow anim">02 &mdash; THE PROBLEM</div>
-    <h2 class="anim" style="--d:0.08s;">Three roles. <span class="serif-accent">One shared space.</span></h2>
+  <!-- SLIDE 06: WHERE & WHAT OBJECTS IT APPLIES TO (Slide Left) -->
+  <section class="slide" data-transition="slide-left" data-sec="02 — SCOPE">
+    <div class="eyebrow anim" style="--d:0.08s;">02 &mdash; APPLICATION SCOPE</div>
+    <h2>
+      <span class="anim-word" style="--d:0.14s;">Built for</span>
+      <span class="anim-word serif-accent kw-highlight" style="--d:0.30s; --hd:0.65s;">everyday public spaces.</span>
+    </h2>
     <div class="grid-3">
-      <div class="note-card anim-pop" style="--rot:-1deg; --d:0.15s;">
+      <div class="note-card anim-slap" style="--rot:-0.8deg; --d:0.25s;">
         <div class="tape"></div>
-        <div class="note-icon">C</div>
-        <h3>Citizens &amp; Students</h3>
-        <p>Need real-time seat certainty before commuting and fair access to study hubs.</p>
+        <div class="note-icon">01</div>
+        <h3>Target Locations</h3>
+        <p>Municipal &amp; public libraries, community creative hubs, youth centers, and civic service halls (MPP).</p>
+        <div style="display:flex; flex-wrap:wrap; gap:0.4cqw; margin-top:0.4cqw;">
+          <span class="obj-tag">Libraries</span><span class="obj-tag">Creative Hubs</span><span class="obj-tag">Civic Halls</span>
+        </div>
       </div>
-      <div class="note-card anim-pop" style="--rot:0.5deg; --d:0.25s;">
+      <div class="note-card anim-slap" style="--rot:0.5deg; --d:0.45s;">
         <div class="tape"></div>
-        <div class="note-icon">R</div>
-        <h3>Reception &amp; Staff</h3>
-        <p>Handle redundant locker exchanges and manual queue complaints at peak hours.</p>
+        <div class="note-icon">02</div>
+        <h3>Managed Objects</h3>
+        <p>Individual reading desks, co-working hot desks, group discussion pods, quiet booths, and service counters.</p>
+        <div style="display:flex; flex-wrap:wrap; gap:0.4cqw; margin-top:0.4cqw;">
+          <span class="obj-tag">Desks</span><span class="obj-tag">Meeting Pods</span><span class="obj-tag">Counters</span>
+        </div>
       </div>
-      <div class="note-card anim-pop" style="--rot:1.2deg; --d:0.35s;">
+      <div class="note-card anim-slap" style="--rot:1deg; --d:0.65s;">
         <div class="tape"></div>
-        <div class="note-icon">M</div>
-        <h3>Facility Managers</h3>
-        <p>Lack live occupancy analytics and automated rules to prevent seat hoarding.</p>
+        <div class="note-icon">03</div>
+        <h3>Community Beneficiaries</h3>
+        <p>Citizens, freelancers, students, and facility staff who gain predictable, conflict-free daily access.</p>
+        <div style="display:flex; flex-wrap:wrap; gap:0.4cqw; margin-top:0.4cqw;">
+          <span class="obj-tag">Citizens</span><span class="obj-tag">Freelancers</span><span class="obj-tag">Operators</span>
+        </div>
       </div>
     </div>
-    <div class="caption-bar anim" style="--d:0.42s;">affecting citizens, front-desk staff, and community facility managers.</div>
+    <div class="caption-bar anim" style="--d:0.78s;">From study desks and meeting pods to civic counters across city facilities.</div>
   </section>
 
-  <!-- SLIDE 07: THE SOLUTION -->
-  <section class="slide" data-sec="03 — SOLUTION" data-tc="TC 00:00:37:00">
+  <!-- SLIDE 07: THE SOLUTION (Zoom Out + Live Card) -->
+  <section class="slide" data-transition="zoom-out" data-sec="03 — SOLUTION">
     <div class="grid-2">
       <div>
-        <div class="eyebrow anim">03 &mdash; THE SOLUTION</div>
-        <h2 class="anim" style="--d:0.1s;">Fair access.<br><span class="serif-accent">Before you step out.</span></h2>
-        <p class="lead anim" style="--d:0.2s;">A web-first, real-time spatial queuing and seat reservation platform engineered for everyday community services.</p>
-        <div class="anim" style="--d:0.3s; display:flex; flex-wrap:wrap; gap:0.75cqw; margin-top:2cqw;">
+        <div class="eyebrow anim" style="--d:0.08s;">03 &mdash; THE SOLUTION</div>
+        <h2>
+          <span class="anim-word" style="--d:0.15s;">Fair access.</span><br>
+          <span class="anim-word serif-accent kw-highlight" style="--d:0.35s; --hd:0.7s;">Before you step out.</span>
+        </h2>
+        <p class="lead anim" style="--d:0.48s;">A web-first, real-time spatial queuing and reservation platform engineered for everyday community services.</p>
+        <div class="anim" style="--d:0.6s; display:flex; flex-wrap:wrap; gap:0.75cqw; margin-top:2cqw;">
           <span class="pill pill-teal">WEB-FIRST (NO INSTALL)</span>
           <span class="pill pill-outline">2D SPATIAL BLUEPRINT</span>
           <span class="pill pill-outline">ANTI-MONOPOLY RULES</span>
         </div>
       </div>
-      <div class="map-box anim-pop" style="--d:0.2s;">
+      <div class="map-box anim-zoom-out" style="--d:0.25s;">
         <img src="assets/antrekita-logo-teal.png" alt="AntreKita" style="width:14cqw; margin-bottom:0.8cqw;" />
         <div style="font-family:'JetBrains Mono',monospace; font-size:0.78cqw; color:var(--teal-brand); font-weight:700;">LIVE PRODUCTION DEPLOYMENT</div>
         <div style="font-family:'JetBrains Mono',monospace; font-size:0.95cqw; font-weight:700; margin:0.3cqw 0 1cqw;">antrekita-web-production.up.railway.app</div>
         <div style="background:var(--mint-subtle); border:1px solid var(--mint); border-radius:0.7cqw; padding:1.1cqw; font-size:1cqw; line-height:1.7;">
           &#10003; Check live 2D floorplans from home<br>
-          &#10003; Reserve desks or join digital waiting list<br>
+          &#10003; Reserve desks, pods, or counters digitally<br>
           &#10003; Instant email alerts via Resend HTTPS API
         </div>
       </div>
     </div>
-    <div class="caption-bar anim" style="--d:0.38s;">Meet AntreKita: fair, transparent access <span class="serif-accent">before you step out.</span></div>
+    <div class="caption-bar anim" style="--d:0.7s;">Meet AntreKita: transparent, real-time access <span class="serif-accent">before you step out.</span></div>
   </section>
 
-  <!-- SLIDE 08: FEATURE 1 - 2D SPATIAL BLUEPRINT -->
-  <section class="slide" data-sec="04 — FEATURES" data-tc="TC 00:00:44:00">
-    <div class="eyebrow anim">04 &mdash; CORE FEATURE 01</div>
-    <h2 class="anim" style="--d:0.08s; margin-bottom:1.8cqw;">Live 2D blueprint. <span class="serif-accent">Zero guesswork.</span></h2>
+  <!-- SLIDE 08: FEATURE 1 - 2D SPATIAL BLUEPRINT (Iris Reveal + Zoom-Out Blueprint) -->
+  <section class="slide" data-transition="iris-reveal" data-sec="04 — FEATURES">
+    <div class="eyebrow anim" style="--d:0.08s;">04 &mdash; CORE FEATURE 01</div>
+    <h2 style="margin-bottom:1.8cqw;">
+      <span class="anim-word" style="--d:0.15s;">Live 2D blueprint.</span>
+      <span class="anim-word serif-accent kw-highlight" style="--d:0.32s; --hd:0.65s;">Zero guesswork.</span>
+    </h2>
     <div style="display:grid; grid-template-columns:1.4fr 0.6fr; gap:2.4cqw; align-items:center;">
-      <div class="map-box anim-pop" style="--d:0.16s;">
+      <div class="map-box anim-zoom-out" style="--d:0.22s;">
         <div style="display:flex; justify-content:space-between; font-family:'JetBrains Mono',monospace; font-size:0.82cqw; color:var(--teal-brand); font-weight:700;">
-          <span>PUT POLITEKNIK NEGERI JAKARTA &bull; FLOOR 2</span>
+          <span>PUBLIC COMMUNITY HUB &bull; FLOOR 2 SPATIAL MAP</span>
           <span>LIVE SYNC</span>
         </div>
         <div class="map-grid">
-          <div class="desk-node pulse">
-            <div class="desk-id" style="color:var(--teal-brand);">LT2-S1</div>
-            <div class="desk-type">Standard Desk</div>
+          <div class="desk-node pulse anim-pop" style="--d:0.35s;">
+            <div class="desk-id" style="color:var(--teal-brand);">ZONE-A1</div>
+            <div class="desk-type">Reading Desk</div>
             <div class="desk-status" style="color:var(--teal-brand);">&#9679; AVAILABLE</div>
           </div>
-          <div class="desk-node occupied">
-            <div class="desk-id" style="color:var(--red);">LT2-S2</div>
-            <div class="desk-type">Standard Desk</div>
+          <div class="desk-node occupied anim-pop" style="--d:0.42s;">
+            <div class="desk-id" style="color:var(--red);">ZONE-A2</div>
+            <div class="desk-type">Co-Working Desk</div>
             <div class="desk-status" style="color:var(--red);">&#9679; OCCUPIED</div>
           </div>
-          <div class="desk-node">
-            <div class="desk-id" style="color:var(--teal-brand);">LT2-L1</div>
-            <div class="desk-type">Lesehan Zone</div>
+          <div class="desk-node anim-pop" style="--d:0.49s;">
+            <div class="desk-id" style="color:var(--teal-brand);">POD-B1</div>
+            <div class="desk-type">Discussion Pod</div>
             <div class="desk-status" style="color:var(--teal-brand);">&#9679; AVAILABLE</div>
           </div>
-          <div class="desk-node occupied">
-            <div class="desk-id" style="color:var(--red);">LT2-H1</div>
-            <div class="desk-type">High Table</div>
+          <div class="desk-node occupied anim-pop" style="--d:0.56s;">
+            <div class="desk-id" style="color:var(--red);">BOOTH-C1</div>
+            <div class="desk-type">Quiet Booth</div>
             <div class="desk-status" style="color:var(--red);">&#9679; OCCUPIED</div>
           </div>
-          <div class="desk-node pulse">
-            <div class="desk-id" style="color:var(--teal-brand);">LT2-D1</div>
-            <div class="desk-type">Discussion Hub</div>
+          <div class="desk-node pulse anim-pop" style="--d:0.63s;">
+            <div class="desk-id" style="color:var(--teal-brand);">COUNTER-1</div>
+            <div class="desk-type">Service Counter</div>
             <div class="desk-status" style="color:var(--teal-brand);">&#9679; AVAILABLE</div>
           </div>
-          <div class="desk-node occupied">
-            <div class="desk-id" style="color:var(--red);">LT2-F1</div>
-            <div class="desk-type">Focus Pod</div>
+          <div class="desk-node occupied anim-pop" style="--d:0.70s;">
+            <div class="desk-id" style="color:var(--red);">ZONE-D1</div>
+            <div class="desk-type">Study Table</div>
             <div class="desk-status" style="color:var(--red);">&#9679; OCCUPIED</div>
           </div>
         </div>
       </div>
-      <div class="note-card anim-pop" style="--rot:1deg; --d:0.28s;">
+      <div class="note-card anim-slap" style="--rot:1deg; --d:0.48s;">
         <div class="tape"></div>
         <div class="note-icon">2D</div>
-        <h3>Multi-Floor Clarity</h3>
-        <p>Visitors inspect exact seat types in real time before leaving home or opening a locker.</p>
+        <h3>Multi-Zone Clarity</h3>
+        <p>Citizens inspect exact availability of desks, meeting pods, or service counters before commuting.</p>
       </div>
     </div>
-    <div class="caption-bar anim" style="--d:0.38s;">Check live 2D spatial floorplans across floors before you commute.</div>
+    <div class="caption-bar anim" style="--d:0.72s;">Check live 2D spatial floorplans across zones before you commute.</div>
   </section>
 
-  <!-- SLIDE 09: FEATURES 2 & 3 -->
-  <section class="slide" data-sec="04 — FEATURES" data-tc="TC 00:00:52:00">
-    <div class="eyebrow anim">04 &mdash; CORE FEATURES 02 &amp; 03</div>
-    <h2 class="anim" style="--d:0.08s;">Smart queue. <span class="serif-accent">Anti-monopoly.</span></h2>
+  <!-- SLIDE 09: FEATURES 2 & 3 (Wipe Right) -->
+  <section class="slide" data-transition="wipe-right" data-sec="04 — FEATURES">
+    <div class="eyebrow anim" style="--d:0.08s;">04 &mdash; CORE FEATURES 02 &amp; 03</div>
+    <h2>
+      <span class="anim-word" style="--d:0.15s;">Smart queue.</span>
+      <span class="anim-word serif-accent kw-highlight" style="--d:0.32s; --hd:0.65s;">Anti-monopoly.</span>
+    </h2>
     <div class="grid-3">
-      <div class="note-card anim-pop" style="--rot:-1deg; --d:0.15s;">
+      <div class="note-card anim-slap" style="--rot:-1deg; --d:0.25s;">
         <div class="tape"></div>
         <div class="note-icon">01</div>
         <h3>Digital Waiting List</h3>
         <p>When capacity hits 100%, citizens queue digitally from their phone&mdash;no lobby crowding.</p>
       </div>
-      <div class="note-card anim-pop" style="--rot:0.6deg; --d:0.25s;">
+      <div class="note-card anim-slap" style="--rot:0.6deg; --d:0.45s;">
         <div class="tape"></div>
         <div class="note-icon">02</div>
         <h3>Instant Email Alerts</h3>
-        <p>Automated HTTPS email dispatch via Resend notifies the next person the second a seat opens.</p>
+        <p>Automated HTTPS email dispatch via Resend notifies the next person the second a spot opens.</p>
       </div>
-      <div class="note-card anim-pop" style="--rot:1deg; --d:0.35s;">
+      <div class="note-card anim-slap" style="--rot:1deg; --d:0.65s;">
         <div class="tape"></div>
         <div class="note-icon">03</div>
         <h3>Slide-to-Finish Cap</h3>
         <p>Session time caps &amp; swipe-to-release prevent all-day hoarding and maximize turnover.</p>
       </div>
     </div>
-    <div class="caption-bar anim" style="--d:0.42s;">Automated digital waiting lists and anti-monopoly rules ensure fair turnover.</div>
+    <div class="caption-bar anim" style="--d:0.78s;">Automated digital waiting lists and anti-monopoly rules ensure fair turnover.</div>
   </section>
 
-  <!-- SLIDE 10: CASE 2 SCALABILITY -->
-  <section class="slide" data-sec="05 — SCALABILITY" data-tc="TC 00:01:00:00">
-    <div class="eyebrow anim">05 &mdash; CASE 2 SCALABILITY</div>
-    <h2 class="anim" style="--d:0.08s;">One platform. <span class="serif-accent">Every public space.</span></h2>
+  <!-- SLIDE 10: CASE 2 MULTI-TENANT IMPACT (Slide Up) -->
+  <section class="slide" data-transition="slide-up" data-sec="05 — SCALABILITY">
+    <div class="eyebrow anim" style="--d:0.08s;">05 &mdash; CASE 2 SCALABILITY</div>
+    <h2>
+      <span class="anim-word" style="--d:0.15s;">One platform.</span>
+      <span class="anim-word serif-accent kw-highlight" style="--d:0.32s; --hd:0.65s;">Every community hub.</span>
+    </h2>
     <div class="grid-3">
-      <div class="note-card anim-pop" style="--rot:-1deg; --d:0.15s;">
+      <div class="note-card anim-slap" style="--rot:-1deg; --d:0.25s;">
         <div class="tape"></div>
         <div class="note-icon">L</div>
-        <h3>Municipal Libraries</h3>
-        <p>Public city libraries (e.g., Perpusda) &amp; university hubs with locker-integrated check-in.</p>
+        <h3>Public &amp; City Libraries</h3>
+        <p>Municipal libraries &amp; community reading rooms with locker-integrated check-in flows.</p>
       </div>
-      <div class="note-card anim-pop" style="--rot:0.5deg; --d:0.25s;">
+      <div class="note-card anim-slap" style="--rot:0.5deg; --d:0.45s;">
         <div class="tape"></div>
         <div class="note-icon">H</div>
         <h3>Creative Hubs &amp; Coworking</h3>
-        <p>Community co-working spaces, youth centers, and shared meeting pods.</p>
+        <p>Shared workspaces, youth innovation centers, and bookable discussion pods.</p>
       </div>
-      <div class="note-card anim-pop" style="--rot:1.2deg; --d:0.35s;">
+      <div class="note-card anim-slap" style="--rot:1.2deg; --d:0.65s;">
         <div class="tape"></div>
         <div class="note-icon">C</div>
-        <h3>Civic Service Halls</h3>
-        <p>Public service centers (MPP), citizen consultation desks, and community clinics.</p>
+        <h3>Civic Service Centers</h3>
+        <p>Public service halls (MPP), citizen consultation desks, and community health clinics.</p>
       </div>
     </div>
-    <div class="caption-bar anim" style="--d:0.42s;">Built multi-tenant to serve libraries, creative hubs, and civic centers.</div>
+    <div class="caption-bar anim" style="--d:0.78s;">Multi-tenant architecture ready to scale across municipal and community spaces.</div>
   </section>
 
-  <!-- SLIDE 11: CLOSING -->
-  <section class="slide" data-sec="06 — CLOSING" data-tc="TC 00:01:08:00" style="align-items:center; text-align:center;">
-    <img src="assets/antrekita-logo-teal.png" alt="AntreKita Logo" class="anim-pop" style="width:26cqw; margin-bottom:1.5cqw;" />
-    <h2 class="anim" style="--d:0.15s; font-size:3.2cqw;">Stronger Communities<br><span class="serif-accent">Through Smarter Everyday Services.</span></h2>
-    <div class="anim" style="--d:0.28s; margin-top:2cqw;">
+  <!-- SLIDE 11: CLOSING (Zoom Out) -->
+  <section class="slide" data-transition="zoom-out" data-sec="06 — CLOSING" style="align-items:center; text-align:center;">
+    <img src="assets/antrekita-logo-teal.png" alt="AntreKita Logo" class="anim-zoom-out" style="--d:0.08s; width:27cqw; margin-bottom:1.5cqw;" />
+    <h2 style="font-size:3.2cqw;">
+      <span class="anim-word" style="--d:0.25s;">Stronger Communities</span><br>
+      <span class="anim-word serif-accent kw-highlight" style="--d:0.45s; --hd:0.8s;">Through Smarter Everyday Services.</span>
+    </h2>
+    <div class="anim" style="--d:0.65s; margin-top:2cqw;">
       <span class="pill pill-teal" style="font-size:1.05cqw; padding:0.75cqw 2cqw;">LIVE NOW &bull; antrekita-web-production.up.railway.app</span>
     </div>
   </section>
@@ -700,7 +872,6 @@
 
 <script>
   const slides = Array.from(document.querySelectorAll('.slide'));
-  const tcEl = document.getElementById('tc');
   const secEl = document.getElementById('secLabel');
   const barEl = document.getElementById('progressBar');
   const counterEl = document.getElementById('counter');
@@ -713,7 +884,6 @@
     idx = (i + slides.length) % slides.length;
     slides.forEach((s, n) => s.classList.toggle('active', n === idx));
     const cur = slides[idx];
-    tcEl.textContent = cur.dataset.tc;
     secEl.textContent = cur.dataset.sec;
     barEl.style.width = `${((idx + 1) / slides.length) * 100}%`;
     counterEl.textContent = `${idx + 1} / ${slides.length}`;
@@ -734,7 +904,7 @@
       timer = setInterval(() => {
         if (idx < slides.length - 1) next();
         else togglePlay();
-      }, 5500);
+      }, 6000);
     }
   }
 
