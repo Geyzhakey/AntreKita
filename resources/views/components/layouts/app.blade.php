@@ -9,6 +9,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ $title ?? 'AntreKita — Smart Spatial Queue' }}</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/antrekita-icon.png') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,15 +42,8 @@
     <header class="glass-nav sticky top-0 z-40">
         <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
             <a href="{{ route('home') }}" wire:navigate class="group flex items-center gap-2.5">
-                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0F6E56] text-[#90DEC3] shadow-xs transition group-hover:scale-[1.03] dark:bg-[#90DEC3] dark:text-[#0B1F19]">
-                    <svg class="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                        <rect x="3" y="3" width="7" height="7" rx="1.5" />
-                        <rect x="14" y="3" width="7" height="7" rx="1.5" />
-                        <rect x="3" y="14" width="7" height="7" rx="1.5" />
-                        <path d="M14 17.5h7M17.5 14v7" stroke-linecap="round" />
-                    </svg>
-                </span>
-                <span class="text-base font-extrabold tracking-tight">AntreKita</span>
+                <img src="{{ asset('images/antrekita-logo.png') }}" alt="AntreKita" class="h-8 w-auto transition group-hover:scale-[1.03] dark:hidden sm:h-9">
+                <img src="{{ asset('images/antrekita-logo-dark.png') }}" alt="AntreKita" class="hidden h-8 w-auto transition group-hover:scale-[1.03] dark:block sm:h-9">
             </a>
 
             @auth
