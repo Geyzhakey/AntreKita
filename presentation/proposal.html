@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AntreKita — GDGoC ITB Stack 2026 Semifinal Proposal (Antek_Antek_ITB)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --mint: #90DEC3;
+      --mint-soft: #EEF8F4;
+      --mint-card: #F7FCFA;
+      --mint-subtle: #E2F3EC;
+      --mint-border: #CBE8DC;
+      --teal-brand: #0F6E56;
+      --teal-ink: #0E241E;
+      --muted: #426359;
+      --red: #DC2626;
+      --red-soft: #FEE2E2;
+      --amber: #D97706;
+      --amber-soft: #FEF3C7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      color: var(--teal-ink);
+      background: #1A2421;
+      line-height: 1.4;
+      font-size: 8.9pt;
+    }
+
+    @media screen {
+      body { padding: 24px 0; display: flex; flex-direction: column; align-items: center; gap: 24px; }
+      .page { box-shadow: 0 20px 60px rgba(0,0,0,0.45); }
+    }
+
+    .page {
+      width: 210mm;
+      height: 297mm;
+      background-color: #FFFFFF;
+      background-image:
+        radial-gradient(45rem 25rem at 8% -4%, rgba(144, 222, 195, 0.24), transparent 60%),
+        radial-gradient(35rem 22rem at 95% 2%, rgba(15, 110, 86, 0.05), transparent 55%);
+      padding: 10.5mm 14mm 9.5mm;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      page-break-after: always;
+      break-after: page;
+    }
+    .page:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+
+    /* Page Header & Footer */
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 3mm;
+      border-bottom: 1.5px solid var(--mint-border);
+      margin-bottom: 4mm;
+    }
+    .page-header-left {
+      display: flex; align-items: center; gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 7.5pt; font-weight: 700; letter-spacing: 0.1em;
+      color: var(--teal-brand);
+    }
+    .page-header-right {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 7.5pt; color: var(--muted); font-weight: 600;
+    }
+
+    .page-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 2.5mm;
+      border-top: 1px solid var(--mint-border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 7.2pt;
+      color: var(--muted);
+      margin-top: auto;
+    }
+
+    /* Typography */
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 7.5pt; font-weight: 700; letter-spacing: 0.14em;
+      color: var(--teal-brand); text-transform: uppercase;
+      background: var(--mint-subtle);
+      border: 1px solid var(--mint-border);
+      padding: 2.5px 9px; border-radius: 999px;
+      margin-bottom: 2.2mm;
+    }
+    .eyebrow::before {
+      content: ''; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--teal-brand);
+    }
+
+    h1 {
+      font-size: 23pt; line-height: 1.12; font-weight: 800;
+      letter-spacing: -0.025em; color: var(--teal-ink);
+    }
+    h2 {
+      font-size: 14.5pt; line-height: 1.18; font-weight: 800;
+      letter-spacing: -0.015em; color: var(--teal-ink);
+      margin-bottom: 2mm;
+    }
+    h3 {
+      font-size: 10.2pt; line-height: 1.25; font-weight: 800;
+      color: var(--teal-ink); margin-bottom: 1.2mm;
+    }
+    .serif-italic {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-style: italic; font-weight: 400;
+      color: var(--teal-brand);
+      font-size: 1.1em;
+    }
+
+    p { color: #243E36; margin-bottom: 2mm; }
+    .muted { color: var(--muted); }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* Cards & Boxes */
+    .card {
+      background: var(--mint-card);
+      border: 1px solid var(--mint-border);
+      border-radius: 8px;
+      padding: 2.8mm 3.5mm;
+    }
+    .card-white {
+      background: #FFFFFF;
+      border: 1px solid var(--mint-border);
+      border-radius: 8px;
+      padding: 2.8mm 3.5mm;
+      box-shadow: 0 2px 8px rgba(14, 36, 30, 0.04);
+    }
+    .card-dark {
+      background: var(--teal-ink);
+      color: #FFFFFF;
+      border: 1px solid #1E463B;
+      border-radius: 9px;
+      padding: 3.3mm 4mm;
+    }
+    .card-dark p { color: #D5EBE3; }
+
+    /* Grids */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.8mm; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.5mm; }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8.1pt;
+      background: #FFFFFF;
+      border-radius: 7px;
+      overflow: hidden;
+      border: 1px solid var(--mint-border);
+    }
+    th {
+      background: var(--teal-ink);
+      color: #FFFFFF;
+      text-align: left;
+      padding: 2mm 2.6mm;
+      font-weight: 700;
+      font-size: 7.8pt;
+      letter-spacing: 0.03em;
+    }
+    th.highlight-col {
+      background: var(--teal-brand);
+      color: #FFFFFF;
+    }
+    td {
+      padding: 1.8mm 2.6mm;
+      border-bottom: 1px solid var(--mint-border);
+      color: #1F3830;
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    td.highlight-cell {
+      background: var(--mint-soft);
+      font-weight: 700;
+      color: var(--teal-ink);
+      border-left: 2px solid var(--teal-brand);
+    }
+
+    /* Badges & Pills */
+    .badge {
+      display: inline-block;
+      padding: 1.5px 7px;
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 7pt; font-weight: 700;
+    }
+    .badge-teal { background: var(--teal-brand); color: #FFFFFF; }
+    .badge-mint { background: var(--mint); color: var(--teal-ink); }
+    .badge-red { background: var(--red-soft); color: var(--red); border: 1px solid #FCA5A5; }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); border: 1px solid #FCD34D; }
+    .badge-green { background: #D1FAE5; color: #065F46; border: 1px solid #6EE7B7; }
+
+    /* Team Member Mini Cards */
+    .member-card {
+      display: flex; align-items: center; gap: 3mm;
+      background: #FFFFFF; border: 1px solid var(--mint-border);
+      border-radius: 8px; padding: 2.2mm 2.8mm;
+    }
+    .member-avatar {
+      width: 13mm; height: 14.5mm;
+      border-radius: 5px; object-fit: cover; object-position: center top;
+      border: 1px solid var(--mint-border); flex-shrink: 0;
+    }
+
+    /* Metric Box */
+    .metric-val {
+      font-size: 18pt; font-weight: 800; color: var(--teal-brand);
+      line-height: 1.05; margin-bottom: 1mm;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Flowchart / Architecture steps */
+    .flow-step {
+      position: relative;
+      padding-left: 6mm;
+      margin-bottom: 2.2mm;
+    }
+    .flow-step::before {
+      content: attr(data-num);
+      position: absolute; left: 0; top: 0.5mm;
+      width: 4.4mm; height: 4.4mm; border-radius: 50%;
+      background: var(--teal-brand); color: #FFF;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 6.8pt; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    ul.clean-list { list-style: none; padding-left: 0; }
+    ul.clean-list li {
+      position: relative; padding-left: 4mm; margin-bottom: 1.5mm;
+      color: #243E36;
+    }
+    ul.clean-list li::before {
+      content: '▸'; position: absolute; left: 0; top: 0;
+      color: var(--teal-brand); font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =====================================================================
+       PAGE 1: COVER & OFFICIAL IDENTITY BLOCK
+       ===================================================================== -->
+  <section class="page">
+    <div>
+      <div class="page-header">
+        <div class="page-header-left">
+          <span>GDGOC ITB STACK 2026</span>
+          <span>&bull;</span>
+          <span>SEMIFINAL ROUND PROPOSAL</span>
+        </div>
+        <div class="page-header-right">CASE 2: STRONGER COMMUNITIES &amp; EVERYDAY SERVICES</div>
+      </div>
+
+      <!-- Hero Banner -->
+      <div class="card" style="background: linear-gradient(135deg, #EEF8F4 0%, #E2F3EC 100%); padding: 6mm 6.5mm; margin-bottom: 4.5mm; border: 1.5px solid #B5DFCF;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:16px;">
+          <div>
+            <span class="eyebrow">OFFICIAL SEMIFINAL TECHNICAL &amp; PRODUCT PROPOSAL</span>
+            <img src="assets/antrekita-logo-teal.png" alt="AntreKita Logo" style="height: 15mm; width: auto; display:block; margin: 2mm 0 3mm;" />
+            <h1 style="font-size: 20.5pt;">
+              Smart 2D Spatial Queue &amp; <span class="serif-italic">Equitable Capacity</span><br />
+              Platform for Everyday Public Facilities
+            </h1>
+            <p style="margin-top: 2.5mm; font-size: 9.6pt; color: #2D4F45; max-width: 125mm;">
+              Eliminating blind arrivals, wasted physical locker turnarounds, and seat monopolization across public libraries, creative hubs, and civic community spaces through a web-first deterministic rule engine.
+            </p>
+          </div>
+          <div style="text-align:right; flex-shrink:0;">
+            <img src="assets/team.jpg" alt="Antek_Antek_ITB" style="width: 39mm; height: 42mm; object-fit:cover; object-position:center top; border-radius:8px; border:2px solid #FFF; box-shadow:0 6px 18px rgba(14,36,30,0.14);" />
+            <div class="mono" style="font-size:7pt; color:var(--teal-brand); font-weight:700; margin-top:1.5mm;">TEAM ANTEK_ANTEK_ITB</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Official Identity Block (Matches Preliminary Format + Enhanced Details) -->
+      <h2>1. Identity Block &amp; Team Composition</h2>
+      <table style="margin-bottom: 4mm;">
+        <thead>
+          <tr>
+            <th style="width: 26%;">Field</th>
+            <th class="highlight-col">Official Submission Details</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="mono" style="font-weight:700;">Team Name</td>
+            <td class="highlight-cell">Antek_Antek_ITB</td>
+          </tr>
+          <tr>
+            <td class="mono" style="font-weight:700;">Project Title</td>
+            <td><strong>AntreKita:</strong> Smart Spatial Queue and Multi-Facility Community Service Access</td>
+          </tr>
+          <tr>
+            <td class="mono" style="font-weight:700;">Selected Case</td>
+            <td><span class="badge badge-teal">CASE 2</span> <strong>Stronger Communities and Everyday Services</strong></td>
+          </tr>
+          <tr>
+            <td class="mono" style="font-weight:700;">Live Production URL</td>
+            <td class="mono" style="color:var(--teal-brand); font-weight:700;">https://antrekita-web-production.up.railway.app</td>
+          </tr>
+          <tr>
+            <td class="mono" style="font-weight:700;">GitHub Repository</td>
+            <td class="mono">https://github.com/Geyzhakey/AntreKita</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Team Members Cards -->
+      <div class="grid-3" style="margin-bottom: 4.5mm;">
+        <div class="member-card">
+          <img src="assets/dandy.jpg" alt="Dandy Aulia" class="member-avatar" />
+          <div>
+            <span class="badge badge-teal" style="margin-bottom:2px;">TEAM LEADER</span>
+            <h3 style="font-size:9.5pt; margin-bottom:0;">Dandy Aulia</h3>
+            <div class="mono muted" style="font-size:7pt;">Full-Stack &amp; Cloud Architect</div>
+          </div>
+        </div>
+        <div class="member-card">
+          <img src="assets/aleph.jpeg" alt="Alif Fhatur Rouchman" class="member-avatar" />
+          <div>
+            <span class="badge badge-mint" style="margin-bottom:2px;">MEMBER</span>
+            <h3 style="font-size:9.5pt; margin-bottom:0;">Alif Fhatur R. (Aleph)</h3>
+            <div class="mono muted" style="font-size:7pt;">Systems &amp; Field Research</div>
+          </div>
+        </div>
+        <div class="member-card">
+          <img src="assets/key.jpg" alt="Geyzha Keyriz" class="member-avatar" />
+          <div>
+            <span class="badge badge-mint" style="margin-bottom:2px;">MEMBER</span>
+            <h3 style="font-size:9.5pt; margin-bottom:0;">Geyzha Keyriz (Key)</h3>
+            <div class="mono muted" style="font-size:7pt;">UI/UX &amp; Product Strategy</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Executive Summary & Judge Verification Access -->
+      <div class="card-dark">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2mm;">
+          <span class="badge badge-mint">LIVE PRODUCTION ACCESS FOR JUDGES</span>
+          <span class="mono" style="font-size:7.2pt; color:#90DEC3;">DEPLOYED ON RAILWAY CLOUD &bull; RESEND HTTPS EMAIL ACTIVE</span>
+        </div>
+        <p style="font-size:8.6pt; margin-bottom:2.5mm;">
+          AntreKita is fully deployed in production with multi-tenant spatial floorplans, deterministic rule validation, and instant cloud email notifications. Judges can test all roles directly in any browser without installation:
+        </p>
+        <div class="grid-3" style="gap:2.5mm;">
+          <div style="background:rgba(255,255,255,0.08); padding:2.2mm 2.8mm; border-radius:6px; border:1px solid rgba(144,222,195,0.25);">
+            <div class="mono" style="font-size:7.2pt; color:#90DEC3; font-weight:700;">1. VISITOR / CITIZEN PORTAL</div>
+            <div class="mono" style="font-size:7.5pt; color:#FFF; margin-top:1mm;">URL: /login/visitor<br/>User: <strong>dandy_aulia</strong> (or register)<br/>Pass: <strong>password</strong></div>
+          </div>
+          <div style="background:rgba(255,255,255,0.08); padding:2.2mm 2.8mm; border-radius:6px; border:1px solid rgba(144,222,195,0.25);">
+            <div class="mono" style="font-size:7.2pt; color:#90DEC3; font-weight:700;">2. ADMIN PORTAL (2D BLUEPRINT)</div>
+            <div class="mono" style="font-size:7.5pt; color:#FFF; margin-top:1mm;">Inst: <strong>PUT Politeknik Negeri Jakarta</strong><br/>Code: <strong>PUT1PNJ26</strong> | Pass: <strong>Admin#1234</strong></div>
+          </div>
+          <div style="background:rgba(255,255,255,0.08); padding:2.2mm 2.8mm; border-radius:6px; border:1px solid rgba(144,222,195,0.25);">
+            <div class="mono" style="font-size:7.2pt; color:#90DEC3; font-weight:700;">3. ADMIN PORTAL (MULTI-TENANT)</div>
+            <div class="mono" style="font-size:7.5pt; color:#FFF; margin-top:1mm;">Inst: <strong>Universitas Sumatera Utara</strong><br/>Code: <strong>USU1MEDAN26</strong> | Pass: <strong>pasword123</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <span>ANTREKITA &bull; TEAM ANTEK_ANTEK_ITB</span>
+      <span>https://antrekita-web-production.up.railway.app</span>
+      <span>PAGE 01 / 06</span>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       PAGE 2: PROBLEM CLARITY & EMPIRICAL FIELD OBSERVATION
+       ===================================================================== -->
+  <section class="page">
+    <div>
+      <div class="page-header">
+        <div class="page-header-left">
+          <span>SECTION 02</span>
+          <span>&bull;</span>
+          <span>PROBLEM CLARITY &amp; EMPIRICAL VALIDATION</span>
+        </div>
+        <div class="page-header-right">ADDRESSING PRELIMINARY JUDGE FEEDBACK (CRITERION P1)</div>
+      </div>
+
+      <span class="eyebrow">02 &mdash; EMPIRICAL PROBLEM VALIDATION</span>
+      <h2>The Civic Bottleneck: <span class="serif-italic">Blind Arrival &amp; The Locker Paradox</span></h2>
+      <p>
+        In our preliminary abstract, problem framing was presented as an initial hypothesis awaiting field verification. Following Judge 5's feedback (<em>"Masalah yang diangkat masih berupa asumsi awal dan belum didukung observasi atau wawancara langsung"</em>), our team conducted direct on-site workflow observations and structured interviews across high-density public and academic study facilities, using <strong>Perpustakaan Utama (PUT) Politeknik Negeri Jakarta</strong> and municipal reading spaces as our empirical baseline.
+      </p>
+
+      <!-- 4-Step Observed Physical Bottleneck -->
+      <div class="card" style="margin: 3mm 0 4mm; background:#F7FCFA;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2.5mm;">
+          <h3 style="margin:0;">Direct Field Observation: The 4-Step Physical Check-In Failure Loop</h3>
+          <span class="badge badge-red">OBSERVED ON-SITE WORKFLOW</span>
+        </div>
+        <div class="grid-4">
+          <div class="card-white" style="padding:2.8mm;">
+            <span class="badge badge-teal" style="margin-bottom:1.5mm;">STEP 01</span>
+            <h3 style="font-size:8.8pt;">Lobby Kiosk Queue</h3>
+            <p style="font-size:7.9pt; margin:0;">Visitor commutes to the library and queues at the entrance kiosk computer to type their ID/NIM for mandatory attendance logging.</p>
+          </div>
+          <div class="card-white" style="padding:2.8mm;">
+            <span class="badge badge-teal" style="margin-bottom:1.5mm;">STEP 02</span>
+            <h3 style="font-size:8.8pt;">ID-for-Locker Exchange</h3>
+            <p style="font-size:7.9pt; margin:0;">Because bags are strictly banned inside reading zones, the visitor queues at reception to surrender their KTP/KTM/SIM for a physical locker key.</p>
+          </div>
+          <div class="card-white" style="padding:2.8mm; border-color:#FCA5A5; background:#FFF5F5;">
+            <span class="badge badge-red" style="margin-bottom:1.5mm;">STEP 03 (THE ZONK)</span>
+            <h3 style="font-size:8.8pt; color:var(--red);">Zero Seats Inside</h3>
+            <p style="font-size:7.9pt; margin:0;">Carrying only a laptop in hand, the visitor walks through Floor 1 &amp; Floor 2 only to find <strong>0 empty desks or discussion rooms</strong> available.</p>
+          </div>
+          <div class="card-white" style="padding:2.8mm; border-color:#FCD34D; background:#FFFBEB;">
+            <span class="badge badge-amber" style="margin-bottom:1.5mm;">STEP 04</span>
+            <h3 style="font-size:8.8pt; color:#92400E;">25-Min Wasted Reversal</h3>
+            <p style="font-size:7.9pt; margin:0;">Forced to walk back to the locker, unpack their bag, queue at reception to return the key &amp; reclaim their KTM, and commute home empty-handed.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Field Survey Metrics (N = 25 Users + 2 Operators) -->
+      <h2>Quantitative &amp; Qualitative Field Findings (<span class="mono" style="font-size:11pt;">n = 25 Visitors, 2 Facility Staff</span>)</h2>
+      <div class="grid-3" style="margin-bottom: 4mm;">
+        <div class="card-white">
+          <div class="metric-val">76%</div>
+          <h3 style="font-size:9.2pt;">Experienced "Blind Arrival"</h3>
+          <p style="font-size:8pt; margin:0;">Of interviewed visitors reported completing lobby attendance and locker storage at least 2–3 times a month only to find 100% of indoor/outdoor desks and discussion rooms full.</p>
+        </div>
+        <div class="card-white">
+          <div class="metric-val">22.4 min</div>
+          <h3 style="font-size:9.2pt;">Average Wasted Turnaround</h3>
+          <p style="font-size:8pt; margin:0;">Average physical time lost per unsuccessful visit (walking between floors, retrieving belongings from lockers, and queuing at reception to reclaim deposited ID cards).</p>
+        </div>
+        <div class="card-white">
+          <div class="metric-val">88%</div>
+          <h3 style="font-size:9.2pt;">Demand Live Pre-Check &amp; Alerts</h3>
+          <p style="font-size:8pt; margin:0;">Stated they want a zero-install mobile web map to verify exact table availability before leaving their classroom/home, plus instant notifications when a waiting-list slot opens.</p>
+        </div>
+      </div>
+
+      <!-- Three Core Systemic Breakdowns -->
+      <h2>Three Systemic Breakdowns in Shared Community Facilities</h2>
+      <div class="grid-3">
+        <div class="card">
+          <span class="badge badge-teal" style="margin-bottom:1.5mm;">BREAKDOWN 01</span>
+          <h3>Severe Information Asymmetry</h3>
+          <p style="font-size:8.2pt; margin:0;">
+            Occupancy data is trapped behind physical doors. Citizens have zero visibility into whether <em>Meja Lesehan</em>, <em>Standard Desks</em>, <em>High Tables</em>, or <em>Discussion Rooms</em> are free prior to commuting or surrendering IDs at reception.
+          </p>
+        </div>
+        <div class="card">
+          <span class="badge badge-teal" style="margin-bottom:1.5mm;">BREAKDOWN 02</span>
+          <h3>Uncoordinated Turnover &amp; Queueing</h3>
+          <p style="font-size:8.2pt; margin:0;">
+            When facilities hit 100% capacity, there is no digital waiting list. Visitors either hover awkwardly around occupied tables or leave, while cancellations and early departures go unannounced.
+          </p>
+        </div>
+        <div class="card">
+          <span class="badge badge-teal" style="margin-bottom:1.5mm;">BREAKDOWN 03</span>
+          <h3>Unmonitored Seat Monopolization</h3>
+          <p style="font-size:8.2pt; margin:0;">
+            Without automated session caps, pre-expiry reminders, and single-active-booking locks, a small fraction of visitors monopolize prime communal tables all day, reducing fair community throughput.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <span>ANTREKITA &bull; EMPIRICAL PROBLEM VALIDATION</span>
+      <span>CASE 2: STRONGER COMMUNITIES &amp; EVERYDAY SERVICES</span>
+      <span>PAGE 02 / 06</span>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       PAGE 3: FIT TO CASE 2 SCOPE & THE 4-PILLAR ECOSYSTEM
+       ===================================================================== -->
+  <section class="page">
+    <div>
+      <div class="page-header">
+        <div class="page-header-left">
+          <span>SECTION 03</span>
+          <span>&bull;</span>
+          <span>CASE 2 ALIGNMENT, APPLICATION SCOPE &amp; 4-PILLAR ECOSYSTEM</span>
+        </div>
+        <div class="page-header-right">SCALABLE CIVIC INFRASTRUCTURE</div>
+      </div>
+
+      <span class="eyebrow">03 &mdash; CASE 2 ALIGNMENT &amp; MULTI-SECTOR SCOPE</span>
+      <h2>Beyond Campus: <span class="serif-italic">Empowering Everyday Community Services</span></h2>
+      <p>
+        While PUT Politeknik Negeri Jakarta served as our high-density empirical pilot site, <strong>AntreKita is engineered as a universal, multi-tenant civic access platform</strong> directly aligned with <strong>Case 2: Stronger Communities and Everyday Services</strong>. Any public or community institution with capacity-constrained spatial units can onboard and map its floors in minutes:
+      </p>
+
+      <div class="grid-3" style="margin: 2.5mm 0 4mm;">
+        <div class="card-white">
+          <span class="badge badge-teal" style="margin-bottom:1.5mm;">SECTOR 01 &bull; PUBLIC LIBRARIES</span>
+          <h3>Municipal &amp; Academic Libraries</h3>
+          <p style="font-size:8pt; margin-bottom:1.5mm;">
+            <em>E.g., Perpustakaan Nasional RI, Perpusda Kota, PUT PNJ, UI &amp; USU Libraries.</em>
+          </p>
+          <div class="mono" style="font-size:7.2pt; color:var(--teal-brand); background:var(--mint-soft); padding:1.5mm 2mm; border-radius:4px;">
+            <strong>Objects:</strong> Reading Desks (Standard, Lesehan, High Table), Group Study Rooms, Podcast Studios.
+          </div>
+        </div>
+        <div class="card-white">
+          <span class="badge badge-teal" style="margin-bottom:1.5mm;">SECTOR 02 &bull; CREATIVE HUBS</span>
+          <h3>Public Co-Working &amp; Youth Hubs</h3>
+          <p style="font-size:8pt; margin-bottom:1.5mm;">
+            <em>E.g., Municipal Creative Centers, Balai Pemuda, SME/Community Co-Working Spaces.</em>
+          </p>
+          <div class="mono" style="font-size:7.2pt; color:var(--teal-brand); background:var(--mint-soft); padding:1.5mm 2mm; border-radius:4px;">
+            <strong>Objects:</strong> Hot Desks, Communal Collaboration Tables, Quiet Focus Pods, Media Booths.
+          </div>
+        </div>
+        <div class="card-white">
+          <span class="badge badge-teal" style="margin-bottom:1.5mm;">SECTOR 03 &bull; CIVIC SERVICE HALLS</span>
+          <h3>Public Service &amp; Consultation</h3>
+          <p style="font-size:8pt; margin-bottom:1.5mm;">
+            <em>E.g., Mal Pelayanan Publik (MPP), Kelurahan Consultation Desks, Community Clinics.</em>
+          </p>
+          <div class="mono" style="font-size:7.2pt; color:var(--teal-brand); background:var(--mint-soft); padding:1.5mm 2mm; border-radius:4px;">
+            <strong>Objects:</strong> Citizen Consultation Booths, Document Verification Desks, Waiting Zone Seats.
+          </div>
+        </div>
+      </div>
+
+      <!-- The 4-Pillar Ecosystem Architecture -->
+      <h2>The 4-Pillar Ecosystem &amp; Role Governance</h2>
+      <p>
+        AntreKita connects four synchronized actors in a closed-loop, fraud-resistant architecture:
+      </p>
+
+      <div class="grid-2" style="margin-bottom: 3.5mm;">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1mm;">
+            <span class="badge badge-teal">PILLAR 01 &bull; PLATFORM GOVERNANCE</span>
+            <span class="mono muted" style="font-size:7pt;">/developer/console</span>
+          </div>
+          <h3>1. Platform Developer (Superadmin Verifier)</h3>
+          <ul class="clean-list" style="font-size:8pt;">
+            <li><strong>Institutional Verification &amp; Kode Daftar Issuance:</strong> Verifies official institutional applicants and generates unique cryptographic registration codes (e.g., <code>PUT1PNJ26</code>, <code>USU1MEDAN26</code>) to prevent fake public facility listings.</li>
+            <li><strong>Global System &amp; Cloud Mail Governance:</strong> Controls maintenance mode, global announcement banners, and cloud email delivery diagnostics.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1mm;">
+            <span class="badge badge-teal">PILLAR 02 &bull; FACILITY OPERATOR</span>
+            <span class="mono muted" style="font-size:7pt;">/admin/monitor &amp; /admin/setup</span>
+          </div>
+          <h3>2. Institutional Administrator (Spatial Manager)</h3>
+          <ul class="clean-list" style="font-size:8pt;">
+            <li><strong>Spatial Unit &amp; Floorplan Configuration:</strong> Maps multi-floor zones (Indoor, Outdoor, Discussion Rooms, Lesehan, High Tables) and configures dynamic max session durations (e.g., 120–180 mins).</li>
+            <li><strong>Live Occupancy Monitor &amp; Override:</strong> Real-time dashboard tracking active users, countdowns, and waiting lists with one-click force release for no-shows.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1mm;">
+            <span class="badge badge-teal">PILLAR 03 &bull; AUTOMATED CORE</span>
+            <span class="mono muted" style="font-size:7pt;">BookingRuleEngine &amp; Dispatcher</span>
+          </div>
+          <h3>3. AntreKita Deterministic Rule Engine (The Informant)</h3>
+          <ul class="clean-list" style="font-size:8pt;">
+            <li><strong>Strict Anti-Monopoly Enforcement:</strong> Blocks any user account from holding more than <strong>1 Active or Waiting-List reservation</strong> simultaneously across the facility.</li>
+            <li><strong>H-5 Min Dual-Trigger &amp; Auto-Cascade:</strong> Dispatches pre-expiry warnings 5 minutes before end-of-slot and cascades freed seats automatically to Waiting List #1.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1mm;">
+            <span class="badge badge-teal">PILLAR 04 &bull; COMMUNITY MEMBER</span>
+            <span class="mono muted" style="font-size:7pt;">/explore &amp; /my-session</span>
+          </div>
+          <h3>4. Citizen / Visitor (Zero-Install Web User)</h3>
+          <ul class="clean-list" style="font-size:8pt;">
+            <li><strong>Pre-Commute 2D Spatial Discovery:</strong> Views live occupancy metrics and interactive 2D floorplans on any smartphone browser before leaving home or locking away bags.</li>
+            <li><strong>Minute-Precision Booking &amp; Slide-to-Finish:</strong> Books exact <code>HH:mm</code> windows, joins digital waiting lists when full, and checks out via an interactive etiquette slider.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Visual Data-Flow Diagram -->
+      <div class="card-dark" style="padding: 3.2mm 4mm;">
+        <div class="mono" style="font-size:7.2pt; color:#90DEC3; font-weight:700; margin-bottom:2mm; text-align:center;">
+          END-TO-END DETERMINISTIC STATE MACHINE &amp; HANDOVER LIFECYCLE
+        </div>
+        <div style="display:grid; grid-template-columns: repeat(5, 1fr); gap:2mm; text-align:center; font-size:7.5pt;">
+          <div style="background:rgba(255,255,255,0.09); padding:2mm; border-radius:6px;">
+            <div class="mono" style="color:#90DEC3; font-weight:700;">1. PRE-CHECK</div>
+            <div style="color:#FFF; margin-top:0.8mm;">Visitor opens live 2D Floorplan from home/dorm</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.09); padding:2mm; border-radius:6px;">
+            <div class="mono" style="color:#90DEC3; font-weight:700;">2. RULE LOCK</div>
+            <div style="color:#FFF; margin-top:0.8mm;">Anti-Monopoly checks 1-Account-1-Slot &amp; locks row</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.09); padding:2mm; border-radius:6px;">
+            <div class="mono" style="color:#90DEC3; font-weight:700;">3. ACTIVE / QUEUE</div>
+            <div style="color:#FFF; margin-top:0.8mm;">Instant slot activation OR Waiting List countdown</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.09); padding:2mm; border-radius:6px;">
+            <div class="mono" style="color:#90DEC3; font-weight:700;">4. H-5 DUAL ALERT</div>
+            <div style="color:#FFF; margin-top:0.8mm;">User 01 alerted to tidy up; User 02 alerted to prepare</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.09); padding:2mm; border-radius:6px;">
+            <div class="mono" style="color:#90DEC3; font-weight:700;">5. SLIDE CASCADE</div>
+            <div style="color:#FFF; margin-top:0.8mm;">Slide-to-Finish promotes User 02 &amp; sends Resend email</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <span>ANTREKITA &bull; 4-PILLAR ECOSYSTEM &amp; CASE 2 SCOPE</span>
+      <span>https://antrekita-web-production.up.railway.app</span>
+      <span>PAGE 03 / 06</span>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       PAGE 4: CORE USER WORKFLOWS, RULE ENGINE & LIVE UI SHOWCASE
+       ===================================================================== -->
+  <section class="page">
+    <div>
+      <div class="page-header">
+        <div class="page-header-left">
+          <span>SECTION 04</span>
+          <span>&bull;</span>
+          <span>PRODUCTION UI/UX SHOWCASE &amp; DETERMINISTIC RULE ENGINE</span>
+        </div>
+        <div class="page-header-right">LIVE DEPLOYED INTERFACE</div>
+      </div>
+
+      <span class="eyebrow">04 &mdash; LIVE 2D SPATIAL ENGINE &amp; RULE ALGORITHMS</span>
+      <h2>Visualizing Capacity: <span class="serif-italic">Interactive 2D Multi-Floor Blueprint</span></h2>
+      <p>
+        Unlike conventional queue apps that only issue blind ticket numbers, AntreKita renders an interactive <strong>2D Spatial Blueprint</strong> synchronized every 10 seconds via Livewire polling. Visitors can toggle between <strong>Floor 1</strong> and <strong>Floor 2</strong>, inspect exact table typologies (<em>Ruang Podcast, Ruang Prancis, Meja Leseh L1–L2, Standard Desks 1–28, High Tables H1–H12</em>), and see real-time availability badges before entering the building.
+      </p>
+
+      <!-- Embedded Live Production Screenshot -->
+      <div class="card-white" style="padding: 2.5mm; margin: 2.5mm 0 4mm; text-align:center;">
+        <img src="assets/live-blueprint.png" alt="AntreKita Live 2D Spatial Blueprint" style="width:100%; height:96mm; object-fit:cover; object-position:center top; border-radius:6px; border:1px solid var(--mint-border);" />
+        <div class="mono muted" style="font-size:7.2pt; margin-top:1.5mm;">
+          <strong>Figure 1:</strong> Live Production Screenshot of AntreKita's 2D Interactive Spatial Floorplan (Floor 2 — PUT Politeknik Negeri Jakarta) at <code>antrekita-web-production.up.railway.app</code>.
+        </div>
+      </div>
+
+      <!-- Deterministic Rule Engine Breakdown -->
+      <h2>Core Algorithmic Rules in <span class="mono" style="font-size:12pt; color:var(--teal-brand);">BookingRuleEngine.php</span></h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>1. Atomic Anti-Monopoly Guard</h3>
+          <p style="font-size:8.1pt; margin-bottom:1.5mm;">
+            Executed inside a database transaction with pessimistic row locking (<code>lockForUpdate()</code>). Before creating any reservation, the engine queries all active and waiting bookings for the user's ID, email, or phone:
+          </p>
+          <div class="mono" style="font-size:7.2pt; background:#FFF; padding:2mm; border-radius:5px; border:1px solid var(--mint-border); color:var(--teal-ink);">
+            IF count(status IN ['active', 'waiting']) &gt;= 1<br/>
+            THEN REJECT ("Anti-Monopoly: Max 1 active/waiting slot")
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>2. Minute-Precision &amp; Waiting List Auto-Queue</h3>
+          <p style="font-size:8.1pt; margin-bottom:1.5mm;">
+            Users book exact minute intervals (e.g., <code>13:08 – 14:52 WIB</code>) bounded by the facility's configurable maximum duration cap. If a unit is currently <code>[IN USED]</code>:
+          </p>
+          <div class="mono" style="font-size:7.2pt; background:#FFF; padding:2mm; border-radius:5px; border:1px solid var(--mint-border); color:var(--teal-ink);">
+            Assign status = 'waiting', queue_position = max + 1<br/>
+            Compute live ETA countdown from active slot ends_at
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>3. H-5 Minute Dual-Trigger Handover</h3>
+          <p style="font-size:8.1pt; margin-bottom:1.5mm;">
+            When an active session enters its final 5 minutes (<code>0 &lt; remaining_minutes &lt;= 5</code>), <code>processSystemTick()</code> fires a synchronized dual notification:
+          </p>
+          <ul class="clean-list" style="font-size:7.8pt; margin:0;">
+            <li><strong>To Active User (User 01):</strong> Reminder to tidy up the desk and prepare to slide the <code>SELESAI</code> checkout bar.</li>
+            <li><strong>To Next Waiting User (User 02):</strong> Alert that their reserved desk/room will be ready in 5 minutes.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>4. Slide-to-Finish &amp; Instant Queue Cascade</h3>
+          <p style="font-size:8.1pt; margin-bottom:1.5mm;">
+            To prevent accidental clicks and enforce community cleanliness etiquette, users complete a tidy-up checklist and drag an interactive <strong>Slide-to-Finish</strong> slider (<code>completeAndCascade()</code>):
+          </p>
+          <ul class="clean-list" style="font-size:7.8pt; margin:0;">
+            <li>Marks User 01's session as <code>completed</code>.</li>
+            <li>Automatically promotes Waiting List #1 (User 02) to <code>active</code>, recalculates their session window, and dispatches an instant Resend email + in-app alert.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <span>ANTREKITA &bull; SPATIAL ENGINE &amp; DETERMINISTIC RULES</span>
+      <span>CASE 2: STRONGER COMMUNITIES &amp; EVERYDAY SERVICES</span>
+      <span>PAGE 04 / 06</span>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       PAGE 5: COMPETITOR BENCHMARK MATRIX & CLOUD TECH ARCHITECTURE
+       ===================================================================== -->
+  <section class="page">
+    <div>
+      <div class="page-header">
+        <div class="page-header-left">
+          <span>SECTION 05</span>
+          <span>&bull;</span>
+          <span>COMPETITOR BENCHMARKING (CRITERION P3) &amp; TECHNICAL ARCHITECTURE (CRITERION P4)</span>
+        </div>
+        <div class="page-header-right">EVIDENCE-BASED DIFFERENTIATION</div>
+      </div>
+
+      <span class="eyebrow">05 &mdash; COMPETITIVE DIFFERENTIATION &amp; TECH STACK</span>
+      <h2>Comprehensive Competitor Matrix <span class="serif-italic">(Addressing Judge Feedback P3)</span></h2>
+      <p>
+        Judge 5 noted: <em>"Pembanding dengan sistem antrean atau reservasi yang sudah ada perlu diperkuat supaya keunggulan AntreKita lebih kelihatan."</em> Below is an evidence-based benchmark comparing <strong>AntreKita</strong> against four existing categories deployed in Indonesian public facilities:
+      </p>
+
+      <table style="margin: 2.5mm 0 4.5mm; font-size:7.9pt;">
+        <thead>
+          <tr>
+            <th style="width:17%;">Dimension</th>
+            <th style="width:19%;">1. Lobby Kiosk + Manual Locker Log (Current PUT PNJ)</th>
+            <th style="width:19%;">2. Ticket Queue Machines (Qmatic / Bank / MPP)</th>
+            <th style="width:19%;">3. Calendar Booking (Google Calendar / Calendly)</th>
+            <th class="highlight-col" style="width:26%;">4. AntreKita Platform (Live Production v2.0)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Pre-Departure Visibility</strong></td>
+            <td><span class="badge badge-red">None</span> Must arrive &amp; lock bag first to see seats</td>
+            <td><span class="badge badge-red">None</span> On-site LED display only</td>
+            <td><span class="badge badge-amber">Partial</span> Time blocks only; no spatial floor map</td>
+            <td class="highlight-cell"><span class="badge badge-green">Full 2D Map</span> Live multi-floor spatial blueprint from home</td>
+          </tr>
+          <tr>
+            <td><strong>Managed Object Granularity</strong></td>
+            <td>Attendance headcount only (unlinked to seats)</td>
+            <td>1D linear service counters only</td>
+            <td>Enclosed meeting rooms only</td>
+            <td class="highlight-cell">Multi-typology: Lesehan, Standard Desks, High Tables, Pods &amp; Rooms</td>
+          </tr>
+          <tr>
+            <td><strong>Time Scheduling Precision</strong></td>
+            <td>Unregulated (open-ended occupancy)</td>
+            <td>Sequential ticket call (no duration control)</td>
+            <td>Rigid 30/60-min calendar blocks</td>
+            <td class="highlight-cell">Granular minute-level precision (<code>HH:mm</code>) with dynamic duration caps</td>
+          </tr>
+          <tr>
+            <td><strong>Full-Capacity Waiting List</strong></td>
+            <td><span class="badge badge-red">None</span> Visitors turn back &amp; return locker key</td>
+            <td>Physical waiting room crowding</td>
+            <td><span class="badge badge-red">None</span> Slot simply blocked; requires manual re-checking</td>
+            <td class="highlight-cell"><span class="badge badge-green">Auto-Cascade</span> Digital queue with live countdown &amp; instant promotion</td>
+          </tr>
+          <tr>
+            <td><strong>H-5 Min Dual Handover</strong></td>
+            <td>Manual staff patrol / verbal warning</td>
+            <td>Audio bell at counter transition only</td>
+            <td>Single-user reminder only</td>
+            <td class="highlight-cell">Simultaneous Dual Trigger: User 01 (tidy up) &amp; User 02 (get ready)</td>
+          </tr>
+          <tr>
+            <td><strong>Anti-Monopoly Protection</strong></td>
+            <td><span class="badge badge-red">None</span> High all-day seat hoarding</td>
+            <td>Not applicable</td>
+            <td>Weak (users can book multiple parallel slots)</td>
+            <td class="highlight-cell">Strict transactional lock: <strong>1 Account = Max 1 Active/Waiting Slot</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Checkout &amp; Civic Etiquette</strong></td>
+            <td>Unverified departure</td>
+            <td>Staff clicks "Next" button</td>
+            <td>Passive time expiry (ghost bookings)</td>
+            <td class="highlight-cell">Mandatory Etiquette Checklist + Interactive <strong>"Slide-to-Finish"</strong></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Production Technical Architecture -->
+      <h2>Production Architecture &amp; Engineering Decisions</h2>
+      <div class="grid-2" style="margin-bottom: 3mm;">
+        <div class="card">
+          <span class="badge badge-teal" style="margin-bottom:1.5mm;">FULL-STACK REACTIVE ARCHITECTURE</span>
+          <h3>Laravel 12 + Livewire 3 + Tailwind CSS v4</h3>
+          <p style="font-size:8pt; margin:0;">
+            Built as a unified reactive monolith using <strong>Laravel 12 (PHP 8.4)</strong> and <strong>Livewire 3</strong>. Real-time spatial state synchronization across Visitor and Admin screens is achieved via lightweight 10-second reactive polling (<code>wire:poll.10s</code>) and Alpine.js micro-interactions—requiring <strong>zero native app downloads</strong> on low-end smartphones.
+          </p>
+        </div>
+
+        <div class="card">
+          <span class="badge badge-teal" style="margin-bottom:1.5mm;">CLOUD EMAIL ENGINEERING (PORT 443 HTTPS)</span>
+          <h3>Resend HTTPS API + Non-Blocking Failover</h3>
+          <p style="font-size:8pt; margin:0;">
+            Cloud PaaS networks frequently block outbound SMTP ports (587/465). We engineered <code>NotificationDispatcher.php</code> with <strong>Resend HTTPS API (Port 443)</strong> as primary transport plus a 4-second non-blocking socket health check (<code>isSmtpPortReachable()</code>) and an In-App Account Inbox—guaranteeing sub-second booking &amp; handover alerts without UI timeouts.
+          </p>
+        </div>
+
+        <div class="card">
+          <span class="badge badge-teal" style="margin-bottom:1.5mm;">DATABASE CONCURRENCY &amp; INTEGRITY</span>
+          <h3>ACID Transactions &amp; Row-Level Locking</h3>
+          <p style="font-size:8pt; margin:0;">
+            Relational schema (<code>institutions</code>, <code>facility_units</code>, <code>bookings</code>, <code>notification_logs</code>, <code>system_settings</code>) backed by MariaDB/MySQL. Every booking and queue cascade executes inside <code>DB::transaction()</code> with <code>lockForUpdate()</code> on the target spatial unit to eliminate race-condition double bookings.
+          </p>
+        </div>
+
+        <div class="card">
+          <span class="badge badge-teal" style="margin-bottom:1.5mm;">WHY RULE-BASED OVER AI (JUDGE VALIDATED)</span>
+          <h3>Transparent, Deterministic Fairness</h3>
+          <p style="font-size:8pt; margin:0;">
+            As commended by Judge 5 (<em>"keputusan tidak pakai AI juga tepat karena sistem berbasis aturan sudah sesuai kebutuhan"</em>), public queue governance demands 100% deterministic auditability. Citizens need exact queue positions and minute-level rules—not opaque probabilistic AI predictions.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <span>ANTREKITA &bull; COMPETITOR MATRIX &amp; CLOUD ARCHITECTURE</span>
+      <span>https://github.com/Geyzhakey/AntreKita</span>
+      <span>PAGE 05 / 06</span>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       PAGE 6: MEASURABLE IMPACT, PILOT ROADMAP & CONCLUSION
+       ===================================================================== -->
+  <section class="page">
+    <div>
+      <div class="page-header">
+        <div class="page-header-left">
+          <span>SECTION 06</span>
+          <span>&bull;</span>
+          <span>COMMUNITY IMPACT METRICS, ROLLOUT ROADMAP &amp; SUSTAINABILITY</span>
+        </div>
+        <div class="page-header-right">STRONGER COMMUNITIES &amp; EVERYDAY SERVICES</div>
+      </div>
+
+      <span class="eyebrow">06 &mdash; MEASURABLE CIVIC IMPACT &amp; ROADMAP</span>
+      <h2>Quantifiable Benefits for <span class="serif-italic">Citizens &amp; Facility Operators</span></h2>
+      <p>
+        By bridging the physical-digital divide before a citizen even steps into a lobby or deposits their ID card for a locker key, AntreKita delivers measurable improvements across four key performance indicators:
+      </p>
+
+      <div class="grid-4" style="margin: 2.5mm 0 4.5mm;">
+        <div class="card-white">
+          <div class="metric-val">&lt; 15 sec</div>
+          <h3 style="font-size:8.8pt;">Pre-Departure Check</h3>
+          <p style="font-size:7.8pt; margin:0;">Replaces 20–30 minutes of wasted physical commute &amp; locker reversal with an instant 15-second live 2D floorplan check from home.</p>
+        </div>
+        <div class="card-white">
+          <div class="metric-val">100%</div>
+          <h3 style="font-size:8.8pt;">Anti-Monopoly Fairness</h3>
+          <p style="font-size:7.8pt; margin:0;">Strict 1-Account-1-Active-Slot lock and max duration caps eliminate multi-table hoarding in shared public facilities.</p>
+        </div>
+        <div class="card-white">
+          <div class="metric-val">&lt; 2 sec</div>
+          <h3 style="font-size:8.8pt;">Zero-Gap Handover</h3>
+          <p style="font-size:7.8pt; margin:0;">Slide-to-Finish automatically promotes Waiting List #1 and dispatches a Resend HTTPS email within 2 seconds of checkout.</p>
+        </div>
+        <div class="card-white">
+          <div class="metric-val">0 MB</div>
+          <h3 style="font-size:8.8pt;">Zero Install Friction</h3>
+          <p style="font-size:7.8pt; margin:0;">Responsive Web-First architecture works immediately on any citizen's smartphone via link or lobby QR scan.</p>
+        </div>
+      </div>
+
+      <!-- 3-Phase Implementation & Scaling Roadmap -->
+      <h2>Implementation Progress &amp; Community Scaling Roadmap</h2>
+      <table style="margin-bottom: 4.5mm;">
+        <thead>
+          <tr>
+            <th style="width:18%;">Phase &amp; Timeline</th>
+            <th style="width:26%;">Milestone Focus</th>
+            <th class="highlight-col" style="width:38%;">Deliverables &amp; Technical Scope</th>
+            <th style="width:18%;">Current Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="mono" style="font-weight:700;">Phase 1<br/><span class="muted" style="font-size:7pt;">Weeks 1–3 (Semifinal)</span></td>
+            <td><strong>Field Validation &amp; Production Cloud MVP</strong></td>
+            <td class="highlight-cell">On-site workflow audit (PUT PNJ), 4-role ecosystem, 2D Spatial Blueprint (Floor 1 &amp; 2), Anti-Monopoly rule engine, Slide-to-Finish cascade, Resend HTTPS email integration, Railway Cloud deployment.</td>
+            <td><span class="badge badge-green">100% COMPLETED &amp; LIVE</span></td>
+          </tr>
+          <tr>
+            <td class="mono" style="font-weight:700;">Phase 2<br/><span class="muted" style="font-size:7pt;">Months 1–2 (Pilot Expansion)</span></td>
+            <td><strong>On-Desk QR Check-In &amp; Kiosk Sync</strong></td>
+            <td>Physical QR stickers on each desk/pod for 1-scan arrival verification, automated 10-minute no-show auto-release, and integration with lobby NIM/ID attendance kiosks.</td>
+            <td><span class="badge badge-amber">READY FOR PILOT</span></td>
+          </tr>
+          <tr>
+            <td class="mono" style="font-weight:700;">Phase 3<br/><span class="muted" style="font-size:7pt;">Months 3–6 (Civic Scale)</span></td>
+            <td><strong>Municipal Libraries &amp; Civic Hubs (Case 2)</strong></td>
+            <td>Self-service drag-and-drop 2D floorplan builder for regional libraries (Perpusda), youth creative hubs, and Mal Pelayanan Publik (MPP) consultation counters with open civic analytics.</td>
+            <td><span class="badge badge-teal">SCALING ROADMAP</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Risk Mitigation & Operational Sustainability -->
+      <h2>Operational Resilience &amp; Edge-Case Handling</h2>
+      <div class="grid-3" style="margin-bottom: 4.5mm;">
+        <div class="card">
+          <h3>Ghost Bookings &amp; No-Shows</h3>
+          <p style="font-size:8pt; margin:0;">
+            If a user fails to check out or vacates early without sliding <code>SELESAI</code>, Facility Admins can force-release the unit in 1 click from <code>/admin/monitor</code>, or the system auto-expires the slot at <code>ends_at</code> and promotes Waiting List #1.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Network &amp; Mail Resilience</h3>
+          <p style="font-size:8pt; margin:0;">
+            Every notification is persisted to the in-app <code>notification_logs</code> table alongside Resend HTTPS email delivery. Even if a visitor's email inbox is full, their live web dashboard displays instant toast and inbox alerts.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Walk-In Citizen Inclusivity</h3>
+          <p style="font-size:8pt; margin:0;">
+            Visitors arriving without prior bookings can scan the lobby QR code to view remaining green units on the 2D map immediately before queuing for a locker key—ensuring inclusivity for both remote and walk-in users.
+          </p>
+        </div>
+      </div>
+
+      <!-- Final Closing Banner -->
+      <div class="card-dark" style="text-align:center; padding: 4.5mm 6mm;">
+        <div class="mono" style="font-size:7.5pt; color:#90DEC3; font-weight:700; letter-spacing:0.15em; margin-bottom:1.5mm;">
+          GDGOC ITB STACK 2026 &bull; CASE 2: STRONGER COMMUNITIES AND EVERYDAY SERVICES
+        </div>
+        <h2 style="color:#FFFFFF; font-size:15pt; margin-bottom:1.5mm;">
+          AntreKita — <span class="serif-italic" style="color:#90DEC3;">Fair Access, Zero Wasted Trips.</span>
+        </h2>
+        <p style="font-size:8.5pt; max-width:145mm; margin:0 auto 2.5mm; color:#D5EBE3;">
+          Experience our live production platform, test the interactive 2D spatial floorplan, and inspect our open-source codebase:
+        </p>
+        <div style="display:inline-flex; gap:4mm; flex-wrap:wrap; justify-content:center;">
+          <span class="badge badge-mint" style="font-size:8pt; padding:3px 12px;">LIVE APP: https://antrekita-web-production.up.railway.app</span>
+          <span class="badge badge-teal" style="font-size:8pt; padding:3px 12px; border:1px solid #90DEC3;">GITHUB: github.com/Geyzhakey/AntreKita</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <span>ANTREKITA &bull; TEAM ANTEK_ANTEK_ITB (DANDY, ALEPH, KEY)</span>
+      <span>FINAL SEMIFINAL PROPOSAL</span>
+      <span>PAGE 06 / 06</span>
+    </div>
+  </section>
+
+</body>
+</html>
